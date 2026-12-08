@@ -1,4 +1,4 @@
-From cf7cb559a1b8413779bdf59d3ca4ccc267e8a4d2 Mon Sep 17 00:00:00 2001
+From 0978714f8cbc03ccfd7f5b66dcf096be6a33ddec Mon Sep 17 00:00:00 2001
 From: derpyspike <67692052+derpyspike@users.noreply.github.com>
 Date: Wed, 25 Nov 2026 13:01:57 +0100
 Subject: [PATCH 2/2] lxmf: assume stamp cost 10 when a delivery announce can't
@@ -21,7 +21,7 @@ Local patch for dongie.
  1 file changed, 27 insertions(+), 8 deletions(-)
 
 diff --git a/leviculum-lxmf/src/router.rs b/leviculum-lxmf/src/router.rs
-index b56826781..7b90a43e9 100644
+index 36a600da0..5447794eb 100644
 --- a/leviculum-lxmf/src/router.rs
 +++ b/leviculum-lxmf/src/router.rs
 @@ -40,6 +40,10 @@ mod stamp_runtime;
@@ -35,7 +35,7 @@ index b56826781..7b90a43e9 100644
  pub use propagation_runtime::{
      PropagationClientConfig, PropagationClientState, PropagationPathAttempts,
      PropagationSyncResult, PropagationSyncStatus,
-@@ -1446,18 +1450,33 @@ impl LxmfRouter {
+@@ -1466,18 +1470,33 @@ impl LxmfRouter {
              if announce.name_hash() == &Destination::compute_name_hash(APP_NAME, &[DELIVERY_ASPECT])
              {
                  let data = announce.app_data();

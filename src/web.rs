@@ -36,6 +36,7 @@ pub struct App {
     pub sms: Option<Sms>,
     pub ims: crate::ims::Ims,
     pub netsel: crate::netsel::NetSel,
+    pub linkwatch: crate::linkwatch::LinkWatch,
     pub contacts: Arc<tokio::sync::RwLock<crate::contacts::Contacts>>,
     pub update: crate::update::Shared,
     pub sessions: Arc<Sessions>,
@@ -162,9 +163,14 @@ pub fn web_router(app: App) -> Router {
         .route("/api/features", get(features_get))
         .route("/api/features/{name}", post(features_set))
         .route("/api/ims/mode", post(ims_mode_set))
+        .route("/api/linkwatch", get(linkwatch_get).post(linkwatch_set))
+        .route("/api/ims/sip", get(sip_get).post(sip_set))
+        .route("/api/ims/sip/account", post(sip_account_set))
+        .route("/api/ims/sip/account/{user}", axum::routing::delete(sip_account_delete))
         .route("/api/ims/voicemail", get(vm_list))
         .route("/api/ims/voicemail/config", post(vm_config_set))
         .route("/api/ims/voicemail/{id}", get(vm_audio).delete(vm_delete))
+        .route("/api/ims/greeting/{kind}", get(greeting_builtin))
         .route(
             "/api/ims/greeting",
             get(greeting_get)
@@ -183,6 +189,8 @@ pub fn web_router(app: App) -> Router {
         .route("/api/notify", get(notify_list))
         .route("/api/reticulum", get(reticulum_info))
         .route("/api/reticulum/restart", post(reticulum_restart))
+        .route("/api/reticulum/config", get(reticulum_config_get).post(reticulum_config_set))
+        .route("/api/reticulum/service", post(reticulum_service))
         .route("/api/mesh", get(mesh_info))
         .route("/api/mesh/config", get(mesh_config_get).post(mesh_config_set))
         .route("/api/mesh/service", post(mesh_service))
@@ -459,7 +467,8 @@ async fn contacts_list(State(app): State<App>, h: HeaderMap) -> Response {
     if let Err(r) = require_admin(&app, &h, false) {
         return r;
     }
-    Json(json!({ "contacts": app.contacts.read().await.list })).into_response()
+    let c = app.contacts.read().await;
+    Json(json!({ "contacts": c.list, "home_cc": c.home_cc })).into_response()
 }
 
 #[derive(Deserialize)]
@@ -598,6 +607,106 @@ async fn reticulum_restart(State(app): State<App>, h: HeaderMap) -> Response {
     let unit = format!("{}.service", app.cfg.lnsd_unit);
     eprintln!("reticulum: {user} restarts {unit}");
     match crate::cmd::run_any_t("systemctl", &["restart", &unit], 30).await {
+        Some((true, _, _)) => Json(json!({ "ok": true })).into_response(),
+        Some((false, _, e)) => err(StatusCode::BAD_GATEWAY, e.trim()),
+        None => err(StatusCode::GATEWAY_TIMEOUT, "systemctl timed out"),
+    }
+}
+
+async fn lnsd_unit_state(app: &App) -> (bool, bool) {
+    let unit = format!("{}.service", app.cfg.lnsd_unit);
+    let p = |k: &'static str| {
+        let unit = unit.clone();
+        async move { crate::cmd::run("systemctl", &["show", "-p", k, "--value", &unit]).await.map(|s| s.trim().to_string()) }
+    };
+    (p("ActiveState").await.as_deref() == Some("active"), p("UnitFileState").await.as_deref() == Some("enabled"))
+}
+
+/// GET /api/reticulum/config (admin): the interfaces dongie manages (null =
+/// /etc/lnsd/config is edited by hand), the on/off choice and the unit state.
+async fn reticulum_config_get(State(app): State<App>, h: HeaderMap) -> Response {
+    if let Err(r) = require_admin(&app, &h, false) {
+        return r;
+    }
+    let (active, enabled) = lnsd_unit_state(&app).await;
+    Json(json!({
+        "settings": crate::lnsdcfg::load(&app.cfg.state_dir),
+        "choice": crate::lnsdcfg::choice(&app.cfg.state_dir),
+        "active": active,
+        "enabled_at_boot": enabled,
+    }))
+    .into_response()
+}
+
+#[derive(Deserialize)]
+struct RetConfigReq {
+    #[serde(default)]
+    interfaces: Vec<crate::lnsdcfg::Iface>,
+    /// true: stop managing the interfaces (back to editing /etc/lnsd/config by hand)
+    #[serde(default)]
+    forget: bool,
+}
+
+/// POST /api/reticulum/config (admin): save the interfaces; a running lnsd is
+/// restarted, and its start helper puts them into /etc/lnsd/config.
+async fn reticulum_config_set(State(app): State<App>, h: HeaderMap, Json(r): Json<RetConfigReq>) -> Response {
+    let user = match require_admin(&app, &h, true) {
+        Ok(u) => u,
+        Err(r) => return r,
+    };
+    let res = if r.forget {
+        crate::lnsdcfg::forget(&app.cfg.state_dir)
+    } else {
+        crate::lnsdcfg::save(&app.cfg.state_dir, &crate::lnsdcfg::Settings { interfaces: r.interfaces.clone() })
+    };
+    if let Err(e) = res {
+        return err(StatusCode::BAD_REQUEST, &e);
+    }
+    eprintln!(
+        "reticulum: {user} {}",
+        if r.forget {
+            "hands the interfaces back to /etc/lnsd/config".to_string()
+        } else {
+            format!("saves {} interface(s)", r.interfaces.len())
+        }
+    );
+    let (active, _) = lnsd_unit_state(&app).await;
+    let mut restart_error = None;
+    if active && !r.forget {
+        let unit = format!("{}.service", app.cfg.lnsd_unit);
+        match crate::cmd::run_any_t("systemctl", &["restart", &unit], 30).await {
+            Some((true, _, _)) => {}
+            Some((false, _, e)) => restart_error = Some(e.trim().to_string()),
+            None => restart_error = Some("systemctl timed out".into()),
+        }
+    }
+    Json(json!({ "ok": true, "restarted": active && !r.forget && restart_error.is_none(), "restart_error": restart_error }))
+        .into_response()
+}
+
+#[derive(Deserialize)]
+struct RetServiceReq {
+    action: String,
+}
+
+/// POST /api/reticulum/service (admin) {"action": "start"|"stop"}: also
+/// remembered across reboots (marker files, see lnsdcfg.rs).
+async fn reticulum_service(State(app): State<App>, h: HeaderMap, Json(r): Json<RetServiceReq>) -> Response {
+    let user = match require_admin(&app, &h, true) {
+        Ok(u) => u,
+        Err(r) => return r,
+    };
+    let on = match r.action.as_str() {
+        "start" => true,
+        "stop" => false,
+        _ => return err(StatusCode::BAD_REQUEST, "action: start or stop"),
+    };
+    if let Err(e) = crate::lnsdcfg::set_choice(&app.cfg.state_dir, on) {
+        return err(StatusCode::INTERNAL_SERVER_ERROR, &e);
+    }
+    let unit = format!("{}.service", app.cfg.lnsd_unit);
+    eprintln!("reticulum: {user} {}s {unit}", r.action);
+    match crate::cmd::run_any_t("systemctl", &[&r.action, &unit], 30).await {
         Some((true, _, _)) => Json(json!({ "ok": true })).into_response(),
         Some((false, _, e)) => err(StatusCode::BAD_GATEWAY, e.trim()),
         None => err(StatusCode::GATEWAY_TIMEOUT, "systemctl timed out"),
@@ -793,6 +902,159 @@ async fn firewall_rollback(State(app): State<App>, h: HeaderMap) -> Response {
     }
 }
 
+// ---------------- link watch: uplink, watchdog, data limit ----------------
+
+/// GET /api/linkwatch: which uplink is in use and the watchdog's state. Guests
+/// don't get the event list or the ping target.
+async fn linkwatch_get(State(app): State<App>, h: HeaderMap) -> Response {
+    let admin = match access(&app, &h) {
+        Access::Admin(_) => true,
+        Access::Guest(_) => false,
+        Access::Denied => return err(StatusCode::UNAUTHORIZED, "login required"),
+    };
+    let mut v = app.linkwatch.view().await;
+    if !admin {
+        v.events.clear();
+        v.settings.ping_host.clear();
+    }
+    Json(v).into_response()
+}
+
+/// POST /api/linkwatch {watchdog, after_secs, ping_host, radio_cycle, data_limit_mb}: admin only.
+async fn linkwatch_set(State(app): State<App>, h: HeaderMap, Json(s): Json<crate::linkwatch::Settings>) -> Response {
+    let user = match require_admin(&app, &h, true) {
+        Ok(u) => u,
+        Err(r) => return r,
+    };
+    match app.linkwatch.set(s.clone()).await {
+        Ok(()) => {
+            eprintln!(
+                "linkwatch: {user} sets watchdog {} (after {} s, ping {:?}, radio step {}), data limit {} MB",
+                if s.watchdog { "on" } else { "off" },
+                s.after_secs,
+                s.ping_host,
+                s.radio_cycle,
+                s.data_limit_mb
+            );
+            Json(json!({ "ok": true })).into_response()
+        }
+        Err(e) => err(StatusCode::BAD_REQUEST, &e),
+    }
+}
+
+// ---------------- phone apps: dongie-ims' SIP server (admin) ----------------
+
+/// The saved settings without the login hashes.
+fn sip_view(s: &crate::sipcfg::Settings) -> serde_json::Value {
+    json!({ "enabled": s.enabled, "port": s.port, "accounts": s.accounts.iter().map(|a| a.user.as_str()).collect::<Vec<_>>() })
+}
+
+/// GET /api/ims/sip: settings + who is registered right now (from dongie-ims).
+async fn sip_get(State(app): State<App>, h: HeaderMap) -> Response {
+    if let Err(r) = require_admin(&app, &h, false) {
+        return r;
+    }
+    let s = crate::sipcfg::load(&app.cfg.state_dir);
+    let status = match crate::ims::request(&app.cfg.ims_socket, "GET", "/v1/sip").await {
+        Some((200, body)) => serde_json::from_str::<serde_json::Value>(&body).ok(),
+        // 404: a dongie-ims from before phone apps
+        Some((404, _)) => Some(json!({ "too_old": true })),
+        _ => None,
+    };
+    Json(json!({ "config": sip_view(&s), "status": status, "realm": crate::sipcfg::REALM })).into_response()
+}
+
+/// After a change: dongie-ims re-reads the file; the firewall follows on/off and the port.
+async fn sip_changed(app: &App, firewall: bool) -> Option<String> {
+    let mut warn = None;
+    if firewall && app.cfg.firewall {
+        if let Err(e) = crate::firewall::restart_helper().await {
+            warn = Some(format!("saved, but the firewall rules were not reloaded: {e}"));
+        }
+    }
+    match crate::ims::request(&app.cfg.ims_socket, "POST", "/v1/sip/reload").await {
+        Some((200 | 202, _)) => {}
+        Some((404, _)) => warn = Some("saved, but this dongie-ims is too old for phone apps: update it".into()),
+        _ => warn = warn.or(Some("saved; dongie-ims isn't running (calls are off), so nothing listens yet".into())),
+    }
+    warn
+}
+
+#[derive(Deserialize)]
+struct SipSetReq {
+    enabled: bool,
+    port: u16,
+}
+
+/// POST /api/ims/sip {"enabled": bool, "port": n}
+async fn sip_set(State(app): State<App>, h: HeaderMap, Json(r): Json<SipSetReq>) -> Response {
+    let user = match require_admin(&app, &h, true) {
+        Ok(u) => u,
+        Err(r) => return r,
+    };
+    if !crate::sipcfg::valid_port(r.port) {
+        return err(StatusCode::BAD_REQUEST, "port: 1024-65535, not 40100-40199 (those carry the audio)");
+    }
+    let mut s = crate::sipcfg::load(&app.cfg.state_dir);
+    if r.enabled && s.accounts.is_empty() {
+        return err(StatusCode::BAD_REQUEST, "add an account first");
+    }
+    s.enabled = r.enabled;
+    s.port = r.port;
+    if let Err(e) = crate::sipcfg::save(&app.cfg.state_dir, &s) {
+        return err(StatusCode::INTERNAL_SERVER_ERROR, &e);
+    }
+    eprintln!("phone apps: {user} turns them {} (port {})", if r.enabled { "on" } else { "off" }, r.port);
+    let warn = sip_changed(&app, true).await;
+    Json(json!({ "ok": true, "config": sip_view(&s), "warning": warn })).into_response()
+}
+
+#[derive(Deserialize)]
+struct SipAccountReq {
+    user: String,
+    password: String,
+}
+
+/// POST /api/ims/sip/account {"user", "password"}: add an account or change its password.
+async fn sip_account_set(State(app): State<App>, h: HeaderMap, Json(r): Json<SipAccountReq>) -> Response {
+    let user = match require_admin(&app, &h, true) {
+        Ok(u) => u,
+        Err(r) => return r,
+    };
+    let mut s = crate::sipcfg::load(&app.cfg.state_dir);
+    if let Err(e) = crate::sipcfg::set_account(&mut s, r.user.trim(), &r.password) {
+        return err(StatusCode::BAD_REQUEST, &e);
+    }
+    if let Err(e) = crate::sipcfg::save(&app.cfg.state_dir, &s) {
+        return err(StatusCode::INTERNAL_SERVER_ERROR, &e);
+    }
+    eprintln!("phone apps: {user} sets the login of account {}", r.user.trim());
+    let warn = if s.enabled { sip_changed(&app, false).await } else { None };
+    Json(json!({ "ok": true, "config": sip_view(&s), "warning": warn })).into_response()
+}
+
+/// DELETE /api/ims/sip/account/{user}
+async fn sip_account_delete(State(app): State<App>, h: HeaderMap, Path(name): Path<String>) -> Response {
+    let user = match require_admin(&app, &h, true) {
+        Ok(u) => u,
+        Err(r) => return r,
+    };
+    let mut s = crate::sipcfg::load(&app.cfg.state_dir);
+    if !crate::sipcfg::remove_account(&mut s, &name) {
+        return err(StatusCode::NOT_FOUND, "no such account");
+    }
+    let was_on = s.enabled;
+    if s.accounts.is_empty() {
+        s.enabled = false; // nobody could log in any more
+    }
+    if let Err(e) = crate::sipcfg::save(&app.cfg.state_dir, &s) {
+        return err(StatusCode::INTERNAL_SERVER_ERROR, &e);
+    }
+    eprintln!("phone apps: {user} removes account {name}");
+    let warn = if was_on { sip_changed(&app, was_on != s.enabled).await } else { None };
+    Json(json!({ "ok": true, "config": sip_view(&s), "warning": warn })).into_response()
+}
+
 // ---------------- voicemail (admin) ----------------
 
 const VM_CONFIG: &str = "ims-voicemail.json";
@@ -830,6 +1092,9 @@ struct VmConfigReq {
     delay_secs: u32,
     greeting: String,
     max_secs: u32,
+    /// let calls from contacts go to the carrier's voicemail as usual
+    #[serde(default)]
+    unknown_only: bool,
 }
 
 /// POST /api/ims/voicemail/config: write the settings dongie-ims reads per call.
@@ -838,8 +1103,10 @@ async fn vm_config_set(State(app): State<App>, h: HeaderMap, Json(r): Json<VmCon
         Ok(u) => u,
         Err(r) => return r,
     };
-    if !["off", "delay", "now"].contains(&r.mode.as_str()) || !["none", "beep", "file"].contains(&r.greeting.as_str()) {
-        return err(StatusCode::BAD_REQUEST, "mode: off|delay|now, greeting: none|beep|file");
+    if !["off", "delay", "now"].contains(&r.mode.as_str())
+        || !["none", "beep", "modem", "fax", "file"].contains(&r.greeting.as_str())
+    {
+        return err(StatusCode::BAD_REQUEST, "mode: off|delay|now, greeting: none|beep|modem|fax|file");
     }
     if !(1..=120).contains(&r.delay_secs) || !(10..=300).contains(&r.max_secs) {
         return err(StatusCode::BAD_REQUEST, "delay 1-120 s, max length 10-300 s");
@@ -847,15 +1114,15 @@ async fn vm_config_set(State(app): State<App>, h: HeaderMap, Json(r): Json<VmCon
     if r.greeting == "file" && !app.cfg.state_dir.join(GREETING).exists() {
         return err(StatusCode::BAD_REQUEST, "no greeting file yet: upload or record one first");
     }
-    let body = json!({ "mode": r.mode, "delay_secs": r.delay_secs, "greeting": r.greeting, "max_secs": r.max_secs, "persist": app.cfg.persist });
+    let body = json!({ "mode": r.mode, "delay_secs": r.delay_secs, "greeting": r.greeting, "max_secs": r.max_secs, "unknown_only": r.unknown_only, "persist": app.cfg.persist });
     let p = app.cfg.state_dir.join(VM_CONFIG);
     let tmp = p.with_extension("tmp");
     if let Err(e) = std::fs::write(&tmp, body.to_string()).and_then(|_| std::fs::rename(&tmp, &p)) {
         return err(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string());
     }
     eprintln!(
-        "voicemail: {user} sets mode {} (delay {} s, greeting {}, max {} s)",
-        r.mode, r.delay_secs, r.greeting, r.max_secs
+        "voicemail: {user} sets mode {} (delay {} s, greeting {}, max {} s, unknown callers only: {})",
+        r.mode, r.delay_secs, r.greeting, r.max_secs, r.unknown_only
     );
     Json(json!({ "ok": true, "config": body })).into_response()
 }
@@ -952,6 +1219,25 @@ async fn greeting_get(State(app): State<App>, h: HeaderMap) -> Response {
     match std::fs::read(app.cfg.state_dir.join(GREETING)) {
         Ok(b) => ([(header::CONTENT_TYPE, "audio/wav"), (header::CACHE_CONTROL, "no-store")], b).into_response(),
         Err(_) => err(StatusCode::NOT_FOUND, "no greeting file"),
+    }
+}
+
+/// GET /api/ims/greeting/{modem|fax}: preview of a built-in greeting
+/// (dongie-ims synthesizes them).
+async fn greeting_builtin(State(app): State<App>, h: HeaderMap, Path(kind): Path<String>) -> Response {
+    if let Err(r) = require_admin(&app, &h, false) {
+        return r;
+    }
+    if kind != "modem" && kind != "fax" {
+        return err(StatusCode::NOT_FOUND, "no such greeting");
+    }
+    match crate::ims::request_raw(&app.cfg.ims_socket, &format!("/v1/greeting/{kind}")).await {
+        Some((200, bytes)) => {
+            ([(header::CONTENT_TYPE, "audio/wav"), (header::CACHE_CONTROL, "private, max-age=3600")], bytes)
+                .into_response()
+        }
+        Some((404, _)) => err(StatusCode::NOT_FOUND, "dongie-ims too old for this greeting"),
+        _ => err(StatusCode::BAD_GATEWAY, "dongie-ims not answering"),
     }
 }
 

@@ -24,7 +24,7 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::sync::mpsc;
 use tokio::sync::RwLock;
 
-pub const EVENTS: &[&str] = &["sms", "call", "missed_call", "voicemail"];
+pub const EVENTS: &[&str] = &["sms", "call", "missed_call", "voicemail", "link", "data_usage"];
 
 #[derive(Debug, Clone)]
 pub enum Event {
@@ -44,6 +44,15 @@ pub enum Event {
         from: String,
         secs: u64,
     },
+    /// the watchdog: mobile data came back (text says how)
+    Link {
+        text: String,
+    },
+    /// the month's data passed 80 or 100 % of the limit
+    DataUsage {
+        percent: u8,
+        text: String,
+    },
     Test,
 }
 
@@ -54,6 +63,8 @@ impl Event {
             Event::Call { .. } => "call",
             Event::MissedCall { .. } => "missed_call",
             Event::Voicemail { .. } => "voicemail",
+            Event::Link { .. } => "link",
+            Event::DataUsage { .. } => "data_usage",
             Event::Test => "test",
         }
     }
@@ -64,7 +75,7 @@ impl Event {
             | Event::Call { from }
             | Event::MissedCall { from }
             | Event::Voicemail { from, .. } => from,
-            Event::Test => "",
+            Event::Link { .. } | Event::DataUsage { .. } | Event::Test => "",
         }
     }
 
@@ -79,6 +90,8 @@ impl Event {
             Event::Call { .. } => format!("Incoming call from {from}"),
             Event::MissedCall { .. } => format!("Missed call from {from}"),
             Event::Voicemail { .. } => format!("Voicemail from {from}"),
+            Event::Link { .. } => "Mobile data is back".into(),
+            Event::DataUsage { percent, .. } => format!("Data usage at {percent} % of the limit"),
             Event::Test => "dongie test notification".into(),
         }
     }
@@ -92,6 +105,7 @@ impl Event {
             Event::Voicemail { secs, .. } => {
                 format!("{}:{:02} message, listen to it in dongie (Mobile tab)", secs / 60, secs % 60)
             }
+            Event::Link { text } | Event::DataUsage { text, .. } => text.clone(),
             Event::Test => "If you can read this, this notification target works.".into(),
         }
     }
@@ -102,6 +116,8 @@ impl Event {
             Event::Call { .. } => "telephone_receiver",
             Event::MissedCall { .. } => "no_bell",
             Event::Voicemail { .. } => "mailbox_with_mail",
+            Event::Link { .. } => "satellite",
+            Event::DataUsage { .. } => "bar_chart",
             Event::Test => "white_check_mark",
         }
     }

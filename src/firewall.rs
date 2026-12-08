@@ -35,7 +35,7 @@ pub const SERVICES: &[(&str, &str)] = &[
     ("ssh", "SSH (22/tcp)"),
     ("web", "dongie web UI (its ports, 443 for tailscale serve)"),
     ("api", "dongie open API (api_listen port)"),
-    ("calls", "browser calls (dongie-ims WebRTC, 40100-40199/udp)"),
+    ("calls", "calls in the browser and in phone apps (audio 40100-40199/udp; SIP port when phone apps are on)"),
     ("dns", "DNS + DHCP for clients (53, 67/udp, 547/udp)"),
     ("ping", "ping (ICMP echo)"),
     ("mesh", "muxtastic (4404/tcp apps, 8090/tcp web)"),
@@ -192,6 +192,8 @@ impl FwConfig {
 pub struct Ports {
     pub web: Vec<u16>,
     pub api: Option<u16>,
+    /// phone apps (dongie-ims' SIP server), when turned on
+    pub sip: Option<u16>,
     /// UDP ports to allow everywhere: Tailscale, WireGuard listen ports
     pub tunnels: Vec<u16>,
 }
@@ -207,7 +209,12 @@ impl Ports {
         web.push(443); // tailscale serve (HTTPS) ends in tailscaled on tailscale0
         web.sort();
         web.dedup();
-        Ports { web, api: cfg.api_enabled.then(|| port_of(&cfg.api_listen)).flatten(), tunnels: vec![41641] }
+        Ports {
+            web,
+            api: cfg.api_enabled.then(|| port_of(&cfg.api_listen)).flatten(),
+            sip: crate::sipcfg::open_port(&cfg.state_dir),
+            tunnels: vec![41641],
+        }
     }
 }
 
@@ -238,7 +245,12 @@ pub fn ruleset(c: &FwConfig, ports: &Ports) -> String {
                         o += &format!("    tcp dport {p} accept\n");
                     }
                 }
-                "calls" => o += "    udp dport 40100-40199 accept\n",
+                "calls" => {
+                    o += "    udp dport 40100-40199 accept\n";
+                    if let Some(p) = ports.sip {
+                        o += &format!("    meta l4proto {{ tcp, udp }} th dport {p} accept\n");
+                    }
+                }
                 "dns" => {
                     o += "    udp dport { 53, 67, 547 } accept\n";
                     o += "    tcp dport 53 accept\n";
@@ -514,13 +526,15 @@ mod tests {
     fn defaults_validate_and_generate() {
         let c = FwConfig::default();
         c.validate().unwrap();
-        let p = Ports { web: vec![443, 8040], api: Some(8041), tunnels: vec![41641] };
+        let p = Ports { web: vec![443, 8040], api: Some(8041), sip: Some(5060), tunnels: vec![41641] };
         let r = ruleset(&c, &p);
         assert!(r.starts_with("table inet dongie\ndelete table inet dongie\n"));
         assert!(r.contains("policy drop"));
         assert!(r.contains("iifname { \"br0\", \"usb*\" } jump in_bridge"));
         assert!(r.contains("tcp dport { 443, 8040 } accept"));
         assert!(r.contains("udp dport { 41641 } accept"));
+        assert!(r.contains("meta l4proto { tcp, udp } th dport 5060 accept"));
+        assert!(!ruleset(&c, &Ports { sip: None, ..p.clone() }).contains("5060"));
         // wifi: ssh + ping only, lte: nothing
         let wifi = r.split("chain in_wifi {").nth(1).unwrap().split("  }").next().unwrap();
         assert!(wifi.contains("tcp dport 22") && !wifi.contains("8040"));

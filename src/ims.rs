@@ -68,6 +68,8 @@ pub struct Call {
     pub codec: String,
     pub answered_at: u64,
     pub browser: String,
+    /// phone-app account that took or made the call
+    pub phone: String,
     pub dir: String,
     pub from: String,
     pub at: u64,

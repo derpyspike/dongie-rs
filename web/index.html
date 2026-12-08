@@ -113,6 +113,7 @@ table.svctab td:not(:first-child),table.svctab th:not(:first-child){text-align:r
 .wgsub{font-size:12px;color:var(--subtext0);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wgs{text-align:right;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fwt td,.fwt th{text-align:center;padding:3px 6px}.fwt td:first-child{text-align:left}.fwt input[type=text],.fwt input:not([type]){width:7em}.fwrule{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:center}
+.retif{border:1px solid var(--surface1);border-radius:10px;padding:4px 10px;margin:8px 0}.retif input:not([type=checkbox]),.retif select{font:inherit;background:var(--base);color:var(--text);border:1px solid var(--surface1);border-radius:9px;padding:6px 10px;outline:none;min-width:0;flex:1 1 120px}
 .vmbox{margin-top:12px;border-top:1px solid var(--surface1);padding-top:10px}.vmhead{font-weight:600;margin-bottom:6px}.vmrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}.vmbox audio{height:32px;max-width:220px}
 .featrow{margin:8px 0;display:flex;flex-direction:column;gap:6px}
 .simf{display:flex;flex-direction:column;gap:8px;margin:8px 0}.simf input[type=password]{max-width:220px}
@@ -248,6 +249,7 @@ details.health .hw{color:var(--subtext0);padding:4px 0 4px 18px;border-top:1px s
 .dgroups{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px 22px}
 .dg-title{font-weight:700;color:var(--acc);margin:2px 0 4px;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em}
 .form{display:grid;grid-template-columns:max-content 1fr;gap:6px 10px;align-items:center;font-size:13.5px;max-width:520px}
+.ctc input{font:inherit;background:var(--base);color:var(--text);border:1px solid var(--surface1);border-radius:9px;padding:6px 10px;outline:none;min-width:0;flex:1 1 140px}.ctc td input{width:100%}
 .form input,.form select{font:inherit;background:var(--base);color:var(--text);border:1px solid var(--surface1);border-radius:9px;padding:6px 10px;outline:none;min-width:0}
 .form input:focus,.form select:focus{border-color:var(--mauve);box-shadow:0 0 0 3px color-mix(in srgb,var(--mauve) 25%,transparent)}
 .sub-h{font-weight:700;font-size:12.5px;color:var(--acc);text-transform:uppercase;letter-spacing:.05em;margin:14px 0 6px;padding-top:10px;border-top:1px solid var(--surface0)}
@@ -275,7 +277,9 @@ td.mono{white-space:normal;min-width:120px}
 /* sms */
 .smswrap{display:grid;grid-template-columns:260px 1fr;gap:14px;min-height:380px}
 @media (max-width:720px){.smswrap{grid-template-columns:1fr}.convs{max-height:200px}}
-.convs{border-right:1px solid var(--surface0);padding-right:10px;max-height:480px;overflow:auto;display:flex;flex-direction:column;gap:3px}
+.convcol{display:flex;flex-direction:column;gap:6px;min-width:0;border-right:1px solid var(--surface0);padding-right:10px}
+@media (max-width:720px){.convcol{border-right:0;padding-right:0}}
+.convs{max-height:480px;overflow:auto;display:flex;flex-direction:column;gap:3px}
 .conv{padding:8px 10px;border-radius:10px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
 .conv:hover{background:var(--surface0)}
 .conv.sel{background:color-mix(in srgb,var(--mauve) 18%,var(--surface0))}
@@ -302,6 +306,53 @@ dialog label{font-size:13px;color:var(--subtext0)}
 dialog input{display:block;width:100%;margin:5px 0 12px}
 .err{color:var(--red);min-height:1.2em;font-size:13px}
 footer{color:var(--overlay1);font-size:12px;text-align:center;padding:20px}
+/* form fields everywhere in the theme (zero specificity: every more specific rule still wins) */
+:where(.card,dialog) :where(input:not([type=checkbox],[type=radio],[type=file],[type=range]),select,textarea){font:inherit;font-size:13.5px;background:var(--base);color:var(--text);border:1px solid var(--surface1);border-radius:9px;padding:5px 9px;outline:none;min-width:0}
+:where(.card,dialog) :where(input:not([type=checkbox],[type=radio],[type=file],[type=range]),select,textarea):focus{border-color:var(--mauve);box-shadow:0 0 0 3px color-mix(in srgb,var(--mauve) 25%,transparent)}
+input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--mauve)}
+.kv .v,.kv .pills .pill{overflow-wrap:anywhere}.kv .pills .pill{white-space:normal}
+/* toasts and the question dialog */
+#toasts{position:fixed;right:14px;bottom:14px;z-index:40;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}
+.toast{pointer-events:auto;cursor:pointer;max-width:min(420px,calc(100vw - 28px));background:var(--mantle);color:var(--text);border:1px solid var(--surface1);border-left:4px solid var(--blue);border-radius:10px;padding:9px 13px;font-size:13.5px;box-shadow:var(--shadow);animation:toastin .2s ease-out;white-space:pre-line}
+.toast.good{border-left-color:var(--green)}.toast.bad{border-left-color:var(--red)}.toast.ok{border-left-color:var(--yellow)}
+.toast.out{opacity:0;transform:translateY(6px);transition:all .25s}
+@keyframes toastin{from{opacity:0;transform:translateY(8px)}}
+dialog.ask{border:1px solid var(--surface1);border-radius:14px;background:var(--mantle);color:var(--text);padding:18px 20px;max-width:min(460px,calc(100vw - 32px));box-shadow:var(--shadow)}
+dialog.ask::backdrop{background:rgba(0,0,0,.45)}
+dialog.ask .asktext{white-space:pre-line;font-size:14.5px;line-height:1.45;margin-bottom:14px}
+dialog.ask .actions{display:flex;gap:8px;justify-content:flex-end;margin:0}
+/* Calls tab */
+.calllist{margin-top:8px}.callrow{display:flex;gap:10px;align-items:center;padding:7px 2px;border-bottom:1px solid var(--surface0)}.callrow:last-child{border-bottom:0}
+.cic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--surface0);font-weight:700;flex:none}.cic.bad{color:var(--red)}.cic.good{color:var(--green)}
+.cmid{flex:1;min-width:0}.cwho{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.csub{font-size:12px;color:var(--subtext0)}
+.cact{display:flex;gap:4px;flex:none}
+.keypad.big{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:260px;margin:10px auto 0}.keypad.big button{font-size:18px;padding:10px 0}
+.card.solo>details.vmbox{border:0;margin:0;padding:0}.card.solo>details.vmbox>summary{display:none}
+/* long explanations: one line until tapped */
+.clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;line-clamp:1;overflow:hidden;cursor:pointer}.clamp::after{content:""}
+.unclamp{cursor:pointer}
+.statusline{font-size:15px;line-height:1.5}.statusline a{text-decoration:none}.statusline a:hover{text-decoration:underline}
+/* phones: the tab bar sits at the bottom, icon above the label */
+@media (max-width:560px){
+  header{backdrop-filter:none;background:var(--mantle)}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:15;max-width:none;margin:0;padding:3px 4px calc(3px + env(safe-area-inset-bottom));background:var(--mantle);border-top:1px solid var(--surface0);gap:0}
+  nav a{flex:0 0 19%;flex-direction:column;gap:0;font-size:10.5px;padding:4px 2px;border-bottom:0;border-top:2px solid transparent;justify-content:center;align-items:center;position:relative}
+  nav a .ni{font-size:19px;line-height:1.2}nav a.act{border-bottom-color:transparent;border-top-color:var(--mauve)}
+  nav .badge{position:absolute;top:1px;right:18%}
+  main{padding-bottom:74px}footer{padding-bottom:84px}#callbar{bottom:70px}#toasts{bottom:76px;right:8px}
+}
+/* foldable boxes inside a card (voicemail, phone apps) */
+details.vmbox>summary{cursor:pointer;display:flex;gap:8px;align-items:center;list-style:none;margin-bottom:0}
+details.vmbox>summary::-webkit-details-marker{display:none}
+details.vmbox>summary::before{content:"▸";color:var(--subtext0);font-weight:400}
+details.vmbox[open]>summary::before{content:"▾"}
+details.vmbox[open]>summary{margin-bottom:6px}
+tr.fold td{cursor:pointer;color:var(--subtext0)}
+/* phones: status chips in one row that scrolls sideways; a fade shows that the tab bar goes on */
+@media (max-width:560px){.title{flex:1;min-width:0}.chips{order:3;flex-basis:100%;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}}
+nav.more{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent)}
+/* cards packed without holes: layoutGrid() gives every card its height in 2px rows */
+.grid.mas{grid-auto-rows:2px;row-gap:0}.grid.mas>*{margin-bottom:14px}
 </style>
 </head>
 <body>
@@ -318,21 +369,26 @@ footer{color:var(--overlay1);font-size:12px;text-align:center;padding:20px}
     </div>
   </div>
   <nav id="nav">
-    <a href="#home" data-tab="home">🏠 Home</a>
-    <a href="#mobile" data-tab="mobile">📡 Mobile</a>
-    <a href="#network" data-tab="network">📶 Network</a>
-    <a href="#system" data-tab="system">🖥 System</a>
-    <a href="#messages" data-tab="messages" id="navMsgs" hidden>💬 Messages <span class="badge" id="navBadge" hidden></span></a>
-    <a href="#reticulum" data-tab="reticulum" id="navRet" hidden>🕸 Reticulum</a>
-    <a href="#mesh" data-tab="mesh" id="navMesh" hidden>📻 Mesh</a>
-    <a href="#settings" data-tab="settings" id="navSettings" hidden>⚙️ Settings</a>
+    <a href="#home" data-tab="home"><span class="ni">🏠</span> Home</a>
+    <a href="#mobile" data-tab="mobile"><span class="ni">📡</span> Mobile</a>
+    <a href="#calls" data-tab="calls" id="navCalls" hidden><span class="ni">📞</span> Calls <span class="badge" id="navCallBadge" hidden></span></a>
+    <a href="#network" data-tab="network"><span class="ni">📶</span> Network</a>
+    <a href="#system" data-tab="system"><span class="ni">🖥</span> System</a>
+    <a href="#messages" data-tab="messages" id="navMsgs" hidden><span class="ni">💬</span> Messages <span class="badge" id="navBadge" hidden></span></a>
+    <a href="#contacts" data-tab="contacts" id="navContacts" hidden><span class="ni">👥</span> Contacts</a>
+    <a href="#reticulum" data-tab="reticulum" id="navRet" hidden><span class="ni">🕸</span> Reticulum</a>
+    <a href="#mesh" data-tab="mesh" id="navMesh" hidden><span class="ni">📻</span> Mesh</a>
+    <a href="#settings" data-tab="settings" id="navSettings" hidden><span class="ni">⚙️</span> Settings</a>
   </nav>
 </header>
+<div id="toasts"></div>
 <main>
   <section id="tab-home"><div class="grid" id="homeGrid"></div></section>
   <section id="tab-mobile" hidden><div class="grid wide" id="mobileGrid"></div></section>
+  <section id="tab-calls" hidden><div class="grid wide" id="callsGrid"></div></section>
   <section id="tab-network" hidden><div class="grid wide" id="networkGrid"></div></section>
   <section id="tab-system" hidden><div class="grid wide" id="systemGrid"></div></section>
+  <section id="tab-contacts" hidden><div class="grid wide" id="contactsGrid"></div></section>
   <section id="tab-reticulum" hidden><div class="grid wide" id="reticulumGrid"></div></section>
   <section id="tab-mesh" hidden><div class="grid wide" id="meshGrid"></div></section>
   <section id="tab-settings" hidden><div class="grid wide" id="settingsGrid"></div></section>
@@ -340,7 +396,10 @@ footer{color:var(--overlay1);font-size:12px;text-align:center;padding:20px}
     <div class="card" style="--acc:var(--mauve)">
       <h2><span class="ic">💬</span>Messages <span class="r"><span class="pill" id="unread"></span></span></h2>
       <div class="smswrap">
-        <div class="convs" id="convs"></div>
+        <div class="convcol">
+          <input id="msgSearch" type="search" placeholder="Search messages" autocomplete="off">
+          <div class="convs" id="convs"></div>
+        </div>
         <div class="thread">
           <div class="msgs" id="msgs"></div>
           <div class="compose">
@@ -375,19 +434,38 @@ const $ = id => document.getElementById(id);
 const SVGNS = "http://www.w3.org/2000/svg";
 let netsel = null;
 // ---------- contacts ----------
-let contacts = [];
+// Same rules as src/phone.rs and dongie-ims known.go: keep them in step.
+let contacts = [], homeCC = "";
 const digitsOf = n => (n || "").replace(/\D/g, "");
-function sameNumber(a, b) {
-  a = digitsOf(a); b = digitsOf(b);
-  if (!a || !b) return false;
-  const [s, l] = a.length <= b.length ? [a, b] : [b, a];
-  return s === l || (s.length >= 9 && l.endsWith(s));
+const isIntl = n => /^\s*\+/.test(n || "") || digitsOf(n).startsWith("00");
+function intlForm(n, cc) {
+  const d = digitsOf(n);
+  if (/^\s*\+/.test(n || "")) return d;
+  if (d.startsWith("00")) return d.slice(2);
+  if (!cc || d.length <= 5) return "";
+  if (cc === "39") return "39" + d;
+  if (cc === "1" && d.length === 11 && d[0] === "1") return d;
+  return cc + d.replace(/^0/, "");
+}
+// does caller n belong to the contact number c? cc = the SIM's country code
+function sameNumber(c, n, cc) {
+  if (cc === undefined) cc = homeCC;
+  const dc = digitsOf(c), dn = digitsOf(n);
+  if (!dc || !dn) return false;
+  if (dc.length <= 5 || dn.length <= 5) return dc === dn;
+  const a = intlForm(c, cc), b = intlForm(n, cc);
+  if (a && a === b) return true;
+  const ic = isIntl(c), inn = isIntl(n);
+  if (ic && !inn) { const full = intlForm(c, cc), nsn = dn.replace(/^0/, ""), diff = full.length - nsn.length; return nsn.length >= 7 && full.endsWith(nsn) && diff >= 1 && diff <= 3; }
+  if (!cc) { const [s, l] = dc.length <= dn.length ? [dc, dn] : [dn, dc]; return s === l || (s.length >= 9 && l.endsWith(s)); }
+  if (!ic && !inn) return dc.replace(/^0+/, "") === dn.replace(/^0+/, "");
+  return false;
 }
 function nameFor(n) { const c = contacts.find(c => sameNumber(c.number, n)); return c ? c.name : null; }
 function who(n, fallback) { if (!n) return fallback || "unknown"; const nm = nameFor(n); return nm ? nm + " (" + n + ")" : n; }
 async function loadContacts() {
   if (me.role !== "admin") { contacts = []; return; }
-  try { contacts = (await api("/api/contacts")).contacts; } catch (_) {}
+  try { const r = await api("/api/contacts"); contacts = r.contacts; homeCC = r.home_cc || ""; } catch (_) {}
   renderTab(); if (tab === "messages") renderSms();
 }
 async function editContact(n) {
@@ -397,8 +475,141 @@ async function editContact(n) {
   try { await api("/api/contacts", {method: "POST", json: {number: n, name: name.trim()}}); } catch (e) { alert("Saving the contact failed: " + e.message); }
   loadContacts();
 }
+// ---------- contacts tab ----------
+const cst = {q: "", num: "", name: "", edit: null, eNum: "", eName: "", busy: false, err: "", ok: ""};
+function contactsFocused() { const a = document.activeElement; return a && $("contactsGrid").contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName); }
+async function contactSave(number, name) { await api("/api/contacts", {method: "POST", json: {number: number.trim(), name: name.trim()}}); }
+async function contactsRun(fn) {
+  cst.busy = true; cst.err = cst.ok = ""; renderContacts(true);
+  try { await fn(); } catch (e) { cst.err = e.message; }
+  cst.busy = false; await loadContacts(); renderContacts(true);
+}
+function csvCell(v) { return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function exportContacts() {
+  const csv = "name,number\n" + contacts.map(c => csvCell(c.name) + "," + csvCell(c.number)).join("\n") + "\n";
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv"})); a.download = "dongie-contacts.csv";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+// vCard (.vcf: FN + every TEL) or CSV (name,number per line)
+function parseContacts(text) {
+  const out = [], clean = n => n.replace(/[^\d+]/g, "").replace(/(?!^)\+/g, "");
+  if (/BEGIN:VCARD/i.test(text)) {
+    const unfolded = text.replace(/\r?\n[ \t]/g, "");
+    unfolded.split(/BEGIN:VCARD/i).slice(1).forEach(card => {
+      let name = "", tels = [];
+      card.split(/\r?\n/).forEach(l => {
+        const i = l.indexOf(":"); if (i < 0) return;
+        const k = l.slice(0, i).toUpperCase(), v = l.slice(i + 1).trim();
+        if (k === "FN" || k.startsWith("FN;")) name = v.replace(/\\([,;\\])/g, "$1");
+        else if (k === "TEL" || k.startsWith("TEL;") || /\.TEL(;|$)/.test(k)) tels.push(clean(v.replace(/^tel:/i, "")));
+      });
+      tels.filter(Boolean).forEach(t => out.push({name, number: t}));
+    });
+  } else {
+    text.split(/\r?\n/).forEach((l, i) => {
+      const m = l.match(/^\s*("(?:[^"]|"")*"|[^,]*)\s*,\s*("(?:[^"]|"")*"|[^,]*)/); if (!m) return;
+      const un = v => v.replace(/^"|"$/g, "").replace(/""/g, '"').trim();
+      const name = un(m[1]), number = clean(un(m[2]));
+      if (i === 0 && /^name$/i.test(name)) return;
+      if (name && number) out.push({name, number});
+    });
+  }
+  return out.filter(c => c.name && c.number).map(c => ({name: c.name.slice(0, 40), number: c.number}));
+}
+async function importContacts(file) {
+  const list = parseContacts(await file.text());
+  if (!list.length) { cst.err = "No contacts found in " + file.name + " (vCard .vcf, or CSV: name,number)"; renderContacts(true); return; }
+  if (!await askUser("Import " + list.length + " number(s) from " + file.name + "? Existing numbers get the imported name.")) return;
+  await contactsRun(async () => {
+    let ok = 0; const bad = [];
+    for (const c of list) { try { await contactSave(c.number, c.name); ok++; } catch (e) { bad.push(c.name + " (" + c.number + "): " + e.message); } }
+    cst.ok = "Imported " + ok + " of " + list.length;
+    if (bad.length) throw new Error(bad.length + " not imported: " + bad.slice(0, 5).join("; ") + (bad.length > 5 ? " …" : ""));
+  });
+}
+function renderContacts(force) {
+  if (me.role !== "admin") return;
+  if (!force && contactsFocused()) return; // don't wipe what's being typed
+  const g = $("contactsGrid"); g.textContent = "";
+  const exp = el("button", "small", "⬇ Export CSV"); exp.onclick = exportContacts; exp.disabled = !contacts.length;
+  const imf = el("input"); imf.type = "file"; imf.accept = ".vcf,.csv,text/vcard,text/csv"; imf.style.display = "none";
+  imf.onchange = () => { if (imf.files[0]) importContacts(imf.files[0]); };
+  const imb = el("button", "small", "⬆ Import vCard/CSV"); imb.onclick = () => imf.click(); imb.disabled = cst.busy;
+  const c = card("Contacts", "👥", "pink", [pill(contacts.length + " / 500"), imb, exp], "ctc");
+  c.appendChild(imf);
+  if (cst.err) c.appendChild(el("div", "err", cst.err));
+  if (cst.ok) c.appendChild(el("div", "good", cst.ok));
+  c.appendChild(el("div", "mut small", homeCC
+    ? "SIM country: +" + homeCC + ". Numbers saved without a country code count as +" + homeCC + "; numbers saved with one (+49…, 0049…) are recognized whether or not the caller ID shows the country code."
+    : "SIM country not known yet (no SIM, or a country not in the table): numbers are matched by their last 9 digits."));
+  // add
+  const add = el("div", "vmrow");
+  const nm = el("input"); nm.placeholder = "Name"; nm.value = cst.name; nm.maxLength = 40; nm.oninput = () => { cst.name = nm.value; };
+  const nu = el("input"); nu.placeholder = "Number (+34…)"; nu.value = cst.num; nu.inputMode = "tel"; nu.oninput = () => { cst.num = nu.value; };
+  const ab = el("button", "pri", cst.busy ? "…" : "➕ Add"); ab.disabled = cst.busy;
+  ab.onclick = async () => {
+    if (!cst.name.trim() || !cst.num.trim()) { cst.err = "Name and number, please"; renderContacts(true); return; }
+    const dup = contacts.find(x => sameNumber(x.number, cst.num) || sameNumber(cst.num, x.number));
+    if (dup && !await askUser(cst.num + " is already saved as \"" + dup.name + "\". Rename it to \"" + cst.name.trim() + "\"?")) return;
+    contactsRun(async () => { await contactSave(cst.num, cst.name); cst.ok = "Saved " + cst.name.trim() + " ✓"; cst.num = cst.name = ""; });
+  };
+  nu.onkeydown = nm.onkeydown = e => { if (e.key === "Enter") ab.click(); };
+  add.appendChild(nm); add.appendChild(nu); add.appendChild(ab); c.appendChild(add);
+  // search
+  if (contacts.length > 5) {
+    const sr = el("div", "vmrow"), q = el("input"); q.type = "search"; q.placeholder = "🔎 Search name or number"; q.value = cst.q; q.style.flex = "1";
+    q.oninput = () => { cst.q = q.value; renderContacts(true); const n = $("contactsGrid").querySelector("input[type=search]"); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } };
+    sr.appendChild(q); c.appendChild(sr);
+  }
+  const ql = cst.q.trim().toLowerCase(), qd = digitsOf(cst.q);
+  const list = contacts.filter(x => !ql || x.name.toLowerCase().includes(ql) || (qd.length >= 3 && digitsOf(x.number).includes(qd)));
+  if (!contacts.length) c.appendChild(el("div", "mut small", "No contacts yet. Add one above, import a vCard/CSV, or use 👤 next to a call or an SMS."));
+  else if (!list.length) c.appendChild(el("div", "mut small", "Nothing matches."));
+  else {
+    const tw = el("div", "tscroll"), t = el("table"), hr = el("tr");
+    ["Name", "Number", "", ""].forEach(x => hr.appendChild(el("th", null, x))); t.appendChild(hr);
+    list.forEach(x => {
+      const r = el("tr");
+      if (cst.edit === x.number) {
+        const en = el("input"); en.value = cst.eName; en.maxLength = 40; en.oninput = () => { cst.eName = en.value; };
+        const eu = el("input"); eu.value = cst.eNum; eu.inputMode = "tel"; eu.oninput = () => { cst.eNum = eu.value; };
+        const a = el("td"), b = el("td"); a.appendChild(en); b.appendChild(eu); r.appendChild(a); r.appendChild(b);
+        const sc = el("td"), sv = el("button", "pri small", "Save"); sv.disabled = cst.busy;
+        sv.onclick = () => contactsRun(async () => {
+          const old = x.number, nn = cst.eNum.trim(), name = cst.eName.trim();
+          if (!name || !nn) throw new Error("Name and number, please");
+          if (nn === old) await contactSave(old, name);
+          else {
+            // new number: remove the old entry first (set() would merge "same" numbers), restore it if saving fails
+            await contactSave(old, "");
+            try { await contactSave(nn, name); } catch (e) { await contactSave(old, x.name); throw e; }
+          }
+          cst.edit = null; cst.ok = "Saved " + name + " ✓";
+        });
+        en.onkeydown = eu.onkeydown = e => { if (e.key === "Enter") sv.click(); if (e.key === "Escape") { cst.edit = null; renderContacts(true); } };
+        sc.appendChild(sv); r.appendChild(sc);
+        const cc = el("td"), cb = el("button", "small", "✕"); cb.title = "Cancel"; cb.onclick = () => { cst.edit = null; renderContacts(true); }; cc.appendChild(cb); r.appendChild(cc);
+      } else {
+        r.appendChild(el("td", null, x.name));
+        const nc = el("td", "mono", x.number);
+        if (!isIntl(x.number) && homeCC) nc.title = "counts as +" + intlForm(x.number, homeCC);
+        r.appendChild(nc);
+        const ec = el("td"), eb = el("button", "small", "✏️"); eb.title = "Edit"; eb.disabled = cst.busy;
+        eb.onclick = () => { cst.edit = x.number; cst.eName = x.name; cst.eNum = x.number; cst.err = cst.ok = ""; renderContacts(true); };
+        ec.appendChild(eb); r.appendChild(ec);
+        const dc = el("td"), db = el("button", "small", "🗑"); db.title = "Delete"; db.disabled = cst.busy;
+        db.onclick = async () => { if (await askUser("Delete " + x.name + " (" + x.number + ")?")) contactsRun(async () => { await contactSave(x.number, ""); cst.ok = "Deleted " + x.name; }); };
+        dc.appendChild(db); r.appendChild(dc);
+      }
+      t.appendChild(r);
+    });
+    tw.appendChild(t); c.appendChild(tw);
+  }
+  g.appendChild(c);
+}
 let me = {role: "none"}, status = null, msgs = [], calls = [], sel = null, hist = null, histAt = 0;
 let tab = "home", range = 3600;
+const routesOpen = {};
 const wf = {ssid: null, pw: "", channel: null, jssid: "", jpw: "", scan: null, msg: "", msgCls: "", busy: false,
   wgname: "", wgconf: "", wgall: false, wgauto: false, test: null, exitSel: null};
 let net = null, netAt = 0;
@@ -427,6 +638,34 @@ async function api(path, opt = {}) {
   let body = null; try { body = await r.json(); } catch (_) {}
   if (!r.ok) throw new Error((body && body.error) || ("HTTP " + r.status));
   return body;
+}
+
+// WAVs are fetched by the page (with the login cookie and X-Dongie) and played
+// or saved from memory: <audio src> and download links are requested by the
+// browser's media player / download manager, which may leave the cookie out
+// (then dongie sees a guest and answers 403).
+const wavCache = new Map();
+async function wavUrl(path) {
+  if (wavCache.has(path)) return wavCache.get(path);
+  const r = await fetch(path, {credentials: "same-origin", headers: {"X-Dongie": "1"}});
+  if (!r.ok) { let m = "HTTP " + r.status; try { m = (await r.json()).error || m; } catch (_) {} throw new Error(m); }
+  const u = URL.createObjectURL(await r.blob());
+  if (wavCache.size >= 20) { const [k, old] = wavCache.entries().next().value; URL.revokeObjectURL(old); wavCache.delete(k); }
+  if (!path.startsWith("/api/ims/greeting?")) wavCache.set(path, u); // own greeting: can change at the same size
+  return u;
+}
+function wavPlayer(path) {
+  const b = el("button", "small", "▶ Play"); b.title = "Load and play";
+  b.onclick = async () => {
+    b.disabled = true; b.textContent = "…";
+    try { const a = el("audio"); a.controls = true; a.src = await wavUrl(path); b.replaceWith(a); a.play().catch(() => {}); }
+    catch (e) { b.disabled = false; b.textContent = "▶ Play"; alert(e.message); }
+  };
+  return b;
+}
+async function wavDownload(path, name) {
+  try { const a = document.createElement("a"); a.href = await wavUrl(path); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+  catch (e) { alert(e.message); }
 }
 
 // ---------- helpers ----------
@@ -484,19 +723,59 @@ function lineChart(points, series, o) {
   if (key) chartCache.set(key, {hist, el: wrap});
   return wrap;
 }
+// Long explanations inside cards show one line until tapped (and stay open once opened).
+const openHints = new Set();
+function foldHints() {
+  document.querySelectorAll("main section:not([hidden]) .card .hint, main section:not([hidden]) .card .mut.small").forEach(h => {
+    if (h.dataset.fold || h.querySelector("a,button,input,select") || h.textContent.length < 130) return;
+    const key = h.textContent.slice(0, 60); h.dataset.fold = "1"; h.title = "Tap to show all";
+    h.classList.add(openHints.has(key) ? "unclamp" : "clamp");
+    h.addEventListener("click", () => { const open = h.classList.toggle("clamp"); h.classList.toggle("unclamp", !open); if (open) openHints.delete(key); else openHints.add(key); });
+  });
+}
+const SIG_WORDS = ["very weak", "weak", "fair", "good", "excellent"];
+function sigWord(l) { return l.rsrp == null && l.wcdma_rssi == null ? null : SIG_WORDS[sigLevel(l)]; }
 function buildCharts() { pendingCharts.splice(0).forEach(f => f()); }
+// Cards packed without holes: with two or more columns every card gets its
+// height as a row span (2px rows), so the next card moves up under the
+// shortest neighbour. Runs after every change of a card's size.
+function layoutGrid() {
+  document.querySelectorAll("main section > div.grid").forEach(g => {
+    if (!g.offsetParent) return; // hidden tab
+    const cols = getComputedStyle(g).gridTemplateColumns.split(" ").length, kids = [...g.children];
+    if (cols < 2) { g.classList.remove("mas"); kids.forEach(c => { c.style.gridRowEnd = ""; }); return; }
+    const hs = kids.map(c => c.getBoundingClientRect().height);
+    g.classList.add("mas"); kids.forEach((c, i) => { c.style.gridRowEnd = "span " + Math.ceil((hs[i] + 14) / 2); });
+  });
+}
+let layoutT = 0;
+function layoutSoon() { cancelAnimationFrame(layoutT); layoutT = requestAnimationFrame(layoutGrid); }
+function navHint() { const n = $("nav"); n.classList.toggle("more", n.scrollWidth - n.clientWidth - n.scrollLeft > 6); }
+function layoutInit() {
+  const ro = new ResizeObserver(layoutSoon);
+  const mo = new MutationObserver(ms => { ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) ro.observe(n); })); layoutSoon(); });
+  document.querySelectorAll("main section > div.grid").forEach(g => { mo.observe(g, {childList: true}); [...g.children].forEach(c => ro.observe(c)); });
+  $("nav").addEventListener("scroll", navHint, {passive: true}); window.addEventListener("resize", navHint);
+  new MutationObserver(navHint).observe($("nav"), {attributes: true, subtree: true, attributeFilter: ["hidden"]});
+  navHint(); layoutSoon();
+}
 function buildChart(wrap, points, series, o) {
   const W = Math.max(260, wrap.clientWidth || 600), H = o.h || 150, L = 38, R = 8, T = 8, B = 20;
   const now = Date.now() / 1000, t0 = now - range;
   const vals = []; series.forEach(s => points.forEach(p => { if (p[s.key] != null) vals.push(p[s.key]); }));
   let lo = o.min, hi = o.max;
   if (vals.length) { lo = Math.min(lo, Math.floor(Math.min(...vals) - 2)); hi = Math.max(hi, Math.ceil(Math.max(...vals) + 2)); }
+  if (o.nice) { // a scale from 0 with round steps
+    // o.kib: values are KiB and the labels switch to MiB, so round in the unit that is shown
+    lo = 0; const sc = o.kib && hi >= 4096 ? 1024 : 1, raw = hi / 4 / sc, mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / mag;
+    hi = 4 * sc * mag * (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10);
+  }
   const X = t => L + (t - t0) / range * (W - L - R), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
   const s = sv("svg", {viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img"});
   (o.zones || []).forEach(z => { const a = Math.min(hi, z[1]), b = Math.max(lo, z[0]); if (a > b) s.appendChild(sv("rect", {x: L, y: Y(a), width: W - L - R, height: Y(b) - Y(a), class: "z-" + z[2]})); });
   const g = sv("g", {class: "grid"});
   for (let i = 0; i <= 4; i++) { const v = lo + (hi - lo) * i / 4, y = Y(v); g.appendChild(sv("line", {x1: L, x2: W - R, y1: y, y2: y}));
-    const tx = sv("text", {x: L - 5, y: y + 3, "text-anchor": "end", class: "ax"}); tx.textContent = Math.round(v); s.appendChild(tx); }
+    const tx = sv("text", {x: L - 5, y: y + 3, "text-anchor": "end", class: "ax"}); tx.textContent = o.tick ? o.tick(v) : Math.round(v); s.appendChild(tx); }
   for (let i = 0; i <= 4; i++) { const t = t0 + range * i / 4, tx = sv("text", {x: X(t), y: H - 5, "text-anchor": i === 0 ? "start" : i === 4 ? "end" : "middle", class: "ax"});
     tx.textContent = i === 4 ? "now" : new Date(t * 1000).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"}); s.appendChild(tx); }
   s.insertBefore(g, s.firstChild);
@@ -554,13 +833,15 @@ function renderTab() {
   pendingCharts.length = 0;
   // don't wipe forms while typing or while a Wi-Fi/WireGuard action runs
   if (tab === "network" && (wf.busy || focusedInput())) { return; }
+  setTimeout(foldHints, 0);
   // keep the page height while rebuilding so the scroll position doesn't jump
   const g = document.querySelector("#tab-" + tab + " .grid");
   if (g) g.style.minHeight = g.offsetHeight + "px";
   if (tab === "settings") { if (stg.needsRender) renderSettings(); return; }
-  if (tab === "reticulum") { renderReticulum(); return; }
+  if (tab === "reticulum") { if (!retFocused()) renderReticulum(); return; }
   if (tab === "mesh") { renderMesh(); return; }
-  ({home: renderHome, mobile: renderMobile, network: renderNetwork, system: renderSystem, messages: renderSms})[tab]();
+  if (tab === "contacts") { renderContacts(); return; }
+  ({home: renderHome, mobile: renderMobile, calls: renderCallsTab, network: renderNetwork, system: renderSystem, messages: renderSms})[tab]();
   buildCharts();
   if (g) requestAnimationFrame(() => { g.style.minHeight = ""; });
   $("foot").textContent = "dongie " + (me.version || "") + " · " + (me.role === "admin" ? "admin view" : "guest view — log in for SMS and actions") + " · Catppuccin " + (document.documentElement.getAttribute("data-theme") || "auto") + (REDACT ? " · 🙈 redacted" : "");
@@ -575,9 +856,23 @@ function signalTiles(c, l) {
 function renderHome() {
   const s = status, g = $("homeGrid"), admin = me.role === "admin"; g.textContent = "";
   const l = s.lte, lvl = sigLevel(l);
+  { // one sentence that says how things are
+    const sl = el("div", "card full statusline"), parts = [], add = (txt, cls, to) => { const x = el(to ? "a" : "span", cls || "", txt); if (to) { x.href = "#" + to; x.style.color = "inherit"; } parts.push(x); };
+    const online = l.state === "connected";
+    add((online ? "🟢 Online" : "🔴 No mobile data") + (l.operator_name ? " on " + l.operator_name : "") + (l.tech ? " " + (l.tech === "lte" ? "4G" : "3G") : "") + (sigWord(l) ? ", " + sigWord(l) + " signal" : ""), online ? "" : "bad", "mobile");
+    if (s.ims) add(s.ims.registered ? "calls ready" : "calls offline", s.ims.registered ? "" : "bad", admin ? "calls" : "mobile");
+    if (admin) { const mc = missedCalls(), un = msgs.filter(m => m.dir === "in" && !m.read).length;
+      if (mc) add(mc + " missed call" + (mc === 1 ? "" : "s"), "bad", "calls");
+      if (un) add(un + " new SMS", "ok", "messages"); }
+    if (lw && lw.uplink_kind && lw.uplink_kind !== "lte") add("traffic over " + UPLINK_NAME[lw.uplink_kind], "", "network");
+    if (lw && (lw.state === "down" || lw.state === "paused" || lw.state === "acting")) add("watchdog: " + lw.state, "bad", "mobile");
+    if (s.tailscale && s.tailscale.state && s.tailscale.state !== "Running") add("Tailscale " + s.tailscale.state, "bad", "network");
+    parts.forEach((x, n) => { if (n) sl.appendChild(document.createTextNode(" · ")); sl.appendChild(x); });
+    sl.style.setProperty("--acc", "var(--" + (online ? "green" : "red") + ")"); g.appendChild(sl);
+  }
   // mobile
   const c1 = card("Mobile", "📡", "blue", pill(l.state || "no modem", stateCls(l.state)));
-  hero(c1, techName(l.tech) || "—", [l.operator_name, l.registration].filter(Boolean).join(" · "), l.tech === "lte" ? "good" : l.tech ? "ok" : "bad", sigBars(lvl));
+  hero(c1, techName(l.tech) || "—", [l.operator_name, l.registration, sigWord(l) ? sigWord(l) + " signal" : null].filter(Boolean).join(" · "), l.tech === "lte" ? "good" : l.tech ? "ok" : "bad", sigBars(lvl));
   signalTiles(c1, l);
   const ln = el("div", "line"); ln.appendChild(el("span", null, (l.band_label || "?") + " · ch " + (l.channel || "?"))); ln.appendChild(el("b", null, l.ip || "no IP")); c1.appendChild(ln);
   c1.style.cursor = "pointer"; c1.onclick = () => go("mobile"); g.appendChild(c1);
@@ -655,7 +950,8 @@ function renderHome() {
     const fw = sy.flash_written_since_boot, perMin = fw != null && sy.uptime_secs > 60 ? fw / 1024 / (sy.uptime_secs / 60) : null;
     const cf = card("Flash writes", "💾", "yellow", perMin != null ? pill(perMin < 64 ? "low" : perMin < 512 ? "moderate" : "high", perMin < 64 ? "good" : perMin < 512 ? "ok" : "bad") : null);
     hero(cf, perMin != null ? (perMin >= 1024 ? (perMin / 1024).toFixed(1) + " MiB" : perMin.toFixed(0) + " KiB") : "—", "per minute, average since boot");
-    tiles(cf, [["Since boot", fw != null ? bytes(fw) : null], ["≈ per day", perMin != null ? bytes(perMin * 1024 * 1440) : null], ["ext4 lifetime", sy.ext4_lifetime_kib != null ? bytes(sy.ext4_lifetime_kib * 1024) : null]]);
+    const bt = (l, n) => { if (n == null) return [l, null]; const [v, u] = bytes(n).split(" "); return [l, v, u]; };
+    tiles(cf, [bt("Since boot", fw), bt("≈ per day", perMin != null ? perMin * 1024 * 1440 : null), bt("ext4 lifetime", sy.ext4_lifetime_kib != null ? sy.ext4_lifetime_kib * 1024 : null)]);
     cf.style.cursor = "pointer"; cf.onclick = () => go("system"); g.appendChild(cf);
   }
   // messages
@@ -678,7 +974,7 @@ function renderMobile() {
   const s = status, l = s.lte, g = $("mobileGrid"), admin = me.role === "admin"; g.textContent = "";
   // now
   const c1 = card("Connection", "📡", "blue", pill(l.state || "no modem", stateCls(l.state)));
-  hero(c1, techName(l.tech) || "—", (l.band_label || "") + (l.channel ? " · ch " + l.channel : ""), l.tech === "lte" ? "good" : l.tech ? "ok" : "bad", sigBars(sigLevel(l)));
+  hero(c1, techName(l.tech) || "—", [sigWord(l) ? sigWord(l) + " signal" : null, l.band_label, l.channel ? "ch " + l.channel : null].filter(Boolean).join(" · "), l.tech === "lte" ? "good" : l.tech ? "ok" : "bad", sigBars(sigLevel(l)));
   signalTiles(c1, l);
   kv(c1, [["Operator", l.operator_name ? l.operator_name + " (" + (l.operator_code || "?") + ")" : null], ["SIM", (l.sim_operator || "?") + " (" + (l.sim_operator_code || "?") + ")"],
     ["Registration", l.registration, stateCls(l.registration === "home" ? "active" : l.registration)], ["Roaming", l.roaming],
@@ -691,6 +987,7 @@ function renderMobile() {
   if (admin && netsel) g.appendChild(netselCard(netsel));
   if (admin && me.sms_available && me.ussd) g.appendChild(ussdCard());
   if (s.ims) g.appendChild(imsCard(s.ims, admin));
+  if (admin && lw) g.appendChild(watchdogCard());
   else if (admin && feats && feats.vowifi.installed) {
     const v = feats.vowifi, c = card("Calls (IMS)", "📞", "green", pill(v.active ? "starting" : "off", v.active ? "ok" : "bad"));
     c.appendChild(el("div", "mut", v.active ? "dongie-ims is running but not answering yet." : "Calls over IMS (VoWiFi / VoLTE) are off. Pick a mode to keep the SIM registered: calls and SMS then also reach the stick and this page."));
@@ -740,6 +1037,15 @@ function renderMobile() {
     }
     c3.appendChild(el("div", "mut small", "Band over time"));
     const st = el("div", "strip"), t0s = Date.now() / 1000 - range; P.forEach(p => { const i = el("i"); i.style.left = Math.max(0, (p.t - t0s) / range * 100) + "%"; i.style.width = (hist.step / range * 100 + 0.05) + "%"; i.style.background = bandColor(p.band || (p.tech ? "unknown band" : "no network")); i.title = new Date(p.t * 1000).toLocaleTimeString() + " · " + (p.band || "no network"); st.appendChild(i); }); c3.appendChild(st);
+    // the same time line coloured by how good the signal was: good spots and bad hours at a glance
+    c3.appendChild(el("div", "mut small", "Signal quality over time"));
+    const sq = el("div", "strip"), QC = ["red", "peach", "yellow", "green", "teal"];
+    P.forEach(p => { const has = p.rsrp != null || p.w_rssi != null, lv = has ? sigLevel({rsrp: p.rsrp, wcdma_rssi: p.w_rssi}) : -1, i = el("i");
+      i.style.left = Math.max(0, (p.t - t0s) / range * 100) + "%"; i.style.width = (hist.step / range * 100 + 0.05) + "%"; i.style.background = lv < 0 ? cssVar("overlay0") : cssVar(QC[lv]);
+      i.title = new Date(p.t * 1000).toLocaleTimeString() + " · " + (lv < 0 ? "no signal" : SIG_WORDS[lv] + (p.rsrp != null ? " (" + p.rsrp + " dBm)" : "")); sq.appendChild(i); });
+    c3.appendChild(sq);
+    const lg = el("div", "mut small"); QC.forEach((c, n) => { const d = el("span"); d.style.cssText = "display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 4px 0 " + (n ? 10 : 0) + "px;background:" + cssVar(c); lg.appendChild(d); lg.appendChild(document.createTextNode(SIG_WORDS[n])); });
+    c3.appendChild(lg);
   } else noData(c3);
   g.appendChild(c3);
 
@@ -848,8 +1154,8 @@ function renderNetwork() {
     d.appendChild(chk("wgall", "Send ALL traffic through this tunnel (uses its AllowedIPs as default route). Off = only the networks in AllowedIPs."));
     d.appendChild(chk("wgauto", "Start automatically at boot. Off = a reboot always brings the stick back without the tunnel."));
     const a = el("div", "actions"), ib = el("button", "pri", "Import"); ib.disabled = wf.busy;
-    ib.onclick = () => {
-      if (wf.wgall && !confirm("Route ALL traffic through this tunnel? If the tunnel is broken, the stick's internet (not Tailscale's own path) goes through a dead end until you stop it.")) return;
+    ib.onclick = async () => {
+      if (wf.wgall && !await askUser("Route ALL traffic through this tunnel? If the tunnel is broken, the stick's internet (not Tailscale's own path) goes through a dead end until you stop it.")) return;
       wifiCall("/api/wireguard/import", {name: wf.wgname.trim(), config: wf.wgconf, route_all: wf.wgall, autoconnect: wf.wgauto}, () => { wf.wgconf = ""; wf.wgname = ""; });
     };
     a.appendChild(ib); d.appendChild(a);
@@ -873,12 +1179,14 @@ function renderNetwork() {
     g.appendChild(c5);
   }
 
+  g.appendChild(uplinkCard());
   // --- interfaces
   const c6 = card("Interfaces", "🔌", "sapphire");
   if (!n) noData(c6, "loading…"); else {
     const tw = el("div", "tscroll"), t = el("table"), hr = el("tr"); ["Interface", "State", "Address", "↓ / ↑"].concat(admin ? ["MAC"] : []).forEach(x => hr.appendChild(el("th", null, x))); t.appendChild(hr);
     n.interfaces.forEach(i => { const r = el("tr"); r.appendChild(el("td", null, i.name));
-      const st = el("td"); st.appendChild(pill(i.state.toLowerCase(), i.state === "UP" || i.state === "UNKNOWN" && i.addrs.length ? "good" : "")); r.appendChild(st);
+      const st = el("td"), tun = i.state === "UNKNOWN" && i.addrs.length, sp = pill(tun ? "up" : i.state.toLowerCase(), i.state === "UP" || tun ? "good" : "");
+      if (tun) sp.title = "Tunnels and the modem interface don't report a link state; it has an address, so it counts as up"; st.appendChild(sp); r.appendChild(st);
       r.appendChild(el("td", "mono", i.addrs.join(", ") || "—"));
       r.appendChild(el("td", null, i.counters_broken ? "n/a*" : bytes(i.rx_bytes) + " / " + bytes(i.tx_bytes)));
       if (admin) r.appendChild(el("td", "mono", i.mac || "—")); t.appendChild(r); });
@@ -891,7 +1199,18 @@ function renderNetwork() {
   const c7 = card("Routes & DNS", "🧭", "teal");
   if (!n) noData(c7, "loading…"); else {
     const t = el("table"), hr = el("tr"); ["Destination", "Via", "Interface", "Metric"].forEach(x => hr.appendChild(el("th", null, x))); t.appendChild(hr);
-    n.routes.forEach(r0 => { const r = el("tr"); r.appendChild(el("td", r0.dst === "default" ? "good" : "", r0.dst)); r.appendChild(el("td", "mono", r0.gateway || "—")); r.appendChild(el("td", null, r0.dev || "—")); r.appendChild(el("td", null, r0.metric ?? "")); t.appendChild(r); });
+    const row = r0 => { const r = el("tr"); r.appendChild(el("td", r0.dst === "default" ? "good" : "", r0.dst)); r.appendChild(el("td", "mono", r0.gateway || "—")); r.appendChild(el("td", null, r0.dev || "—")); r.appendChild(el("td", null, r0.metric ?? "")); t.appendChild(r); };
+    // many routes to single addresses on one interface (WireGuard peers): one line that unfolds
+    const single = r0 => !r0.gateway && r0.dst !== "default" && (!r0.dst.includes("/") || /\/(32|128)$/.test(r0.dst)), per = {};
+    n.routes.forEach(r0 => { if (single(r0)) per[r0.dev] = (per[r0.dev] || 0) + 1; });
+    const done = {};
+    n.routes.forEach(r0 => {
+      if (!single(r0) || per[r0.dev] <= 3 || routesOpen[r0.dev]) { row(r0); if (single(r0) && per[r0.dev] > 3 && !done[r0.dev]) done[r0.dev] = t.lastChild; return; }
+      if (done[r0.dev]) return;
+      const r = el("tr", "fold"), c = el("td", null, "▸ " + per[r0.dev] + " single addresses"); c.colSpan = 2; r.appendChild(c); r.appendChild(el("td", null, r0.dev || "—")); r.appendChild(el("td", null, r0.metric ?? ""));
+      r.onclick = () => { routesOpen[r0.dev] = true; renderTab(); }; t.appendChild(r); done[r0.dev] = r;
+    });
+    Object.keys(done).forEach(dev => { if (routesOpen[dev]) { const r = el("tr", "fold"), c = el("td", null, "▾ fold the " + per[dev] + " single addresses on " + dev); c.colSpan = 4; r.appendChild(c); r.onclick = () => { delete routesOpen[dev]; renderTab(); }; done[dev].before(r); } });
     const tw = el("div", "tscroll"); tw.appendChild(t); c7.appendChild(tw);
     c7.appendChild(el("div", "line", "DNS servers in use"));
     const ps = el("div", "pills"); n.dns.forEach(d => ps.appendChild(pill(d + (d === "100.100.100.100" ? " (Tailscale MagicDNS)" : "")))); c7.appendChild(ps);
@@ -906,6 +1225,7 @@ function renderNetwork() {
   tiles(c3, [["Today ↓", bytes(u.today_rx)], ["Today ↑", bytes(u.today_tx)], ["Month ↓", bytes(u.month_rx)], ["Month ↑", bytes(u.month_tx)], ["Session ↓", bytes(u.session_rx)], ["Session ↑", bytes(u.session_tx)]]);
   c3.appendChild(usageBars(u, true));
   c3.appendChild(el("div", "mut small", "last 31 days (UTC) · counting since " + (u.since || "—") + " · hover a bar for details"));
+  dataLimitRow(c3, u);
   g.appendChild(c3);
 }
 
@@ -935,9 +1255,9 @@ function wifiSettings(w) {
   c.appendChild(f);
   const a1 = el("div", "actions"), save = el("button", "pri", "Save hotspot");
   save.disabled = wf.busy;
-  save.onclick = () => {
+  save.onclick = async () => {
     if (wf.pw && (wf.pw.length < 8 || wf.pw.length > 63)) { wf.msg = "✗ password must be 8-63 characters"; wf.msgCls = "bad"; renderNetwork(); return; }
-    if (w.mode === "hotspot" && !confirm("Apply now? The hotspot restarts and connected devices drop for a few seconds.")) return;
+    if (w.mode === "hotspot" && !await askUser("Apply now? The hotspot restarts and connected devices drop for a few seconds.")) return;
     const body = {ssid: wf.ssid, channel: +wf.channel}; if (wf.pw) body.password = wf.pw;
     wifiCall("/api/wifi/hotspot", body, () => { wf.pw = ""; });
   };
@@ -953,8 +1273,8 @@ function wifiSettings(w) {
     clients.forEach(n => { const r = el("tr"); r.appendChild(el("td", null, (n.ssid || n.name) + (n.active ? "  · connected" : "")));
       r.appendChild(el("td", null, n.priority > 100 ? n.priority + " (preferred)" : String(n.priority)));
       const td = el("td"); td.style.textAlign = "right";
-      if (!n.active) { const u = el("button", null, "Connect"); u.disabled = wf.busy; u.onclick = () => { if (w.mode === "hotspot" && !confirm("Connect to " + (n.ssid || n.name) + "? The hotspot turns off (one radio, one mode). If it fails, the hotspot comes back.")) return; wifiCall("/api/wifi/activate", {name: n.name}); }; td.appendChild(u); }
-      const fb = el("button", "danger", "Forget"); fb.style.marginLeft = "6px"; fb.disabled = wf.busy; fb.onclick = () => { if (confirm("Forget " + (n.ssid || n.name) + "?")) wifiCall("/api/wifi/forget", {name: n.name}); }; td.appendChild(fb);
+      if (!n.active) { const u = el("button", null, "Connect"); u.disabled = wf.busy; u.onclick = async () => { if (w.mode === "hotspot" && !await askUser("Connect to " + (n.ssid || n.name) + "? The hotspot turns off (one radio, one mode). If it fails, the hotspot comes back.")) return; wifiCall("/api/wifi/activate", {name: n.name}); }; td.appendChild(u); }
+      const fb = el("button", "danger", "Forget"); fb.style.marginLeft = "6px"; fb.disabled = wf.busy; fb.onclick = async () => { if (await askUser("Forget " + (n.ssid || n.name) + "?")) wifiCall("/api/wifi/forget", {name: n.name}); }; td.appendChild(fb);
       r.appendChild(td); t.appendChild(r); });
     c.appendChild(t);
   }
@@ -962,8 +1282,8 @@ function wifiSettings(w) {
   c.appendChild(el("div", "sub-h", "Scan & join"));
   const sa = el("div", "actions"), scan = el("button", "pri", w.mode === "hotspot" ? "🔍 Scan (pauses hotspot ~15 s)" : "🔍 Scan");
   scan.disabled = wf.busy;
-  scan.onclick = () => {
-    if (w.mode === "hotspot" && !confirm("This chip can't scan while it's a hotspot. Pause the hotspot for ~15 s to scan? Connected devices drop briefly; it comes back automatically.")) return;
+  scan.onclick = async () => {
+    if (w.mode === "hotspot" && !await askUser("This chip can't scan while it's a hotspot. Pause the hotspot for ~15 s to scan? Connected devices drop briefly; it comes back automatically.")) return;
     wifiCall("/api/wifi/scan", {pause_hotspot: w.mode === "hotspot"}, r => { wf.scan = r; wf.scan.at = Date.now(); });
   };
   sa.appendChild(scan); c.appendChild(sa);
@@ -998,9 +1318,9 @@ function wifiSettings(w) {
   c.appendChild(f2);
   const a2 = el("div", "actions"), join = el("button", "pri", "Join");
   join.disabled = wf.busy;
-  join.onclick = () => {
+  join.onclick = async () => {
     if (!wf.jssid) { wf.msg = "✗ SSID needed"; wf.msgCls = "bad"; renderNetwork(); return; }
-    if (!confirm("Join \"" + wf.jssid + "\"? " + (w.mode === "hotspot" ? "The hotspot turns off while connected. " : "") + "If it fails, the hotspot comes back. This network becomes preferred at boot.")) return;
+    if (!await askUser("Join \"" + wf.jssid + "\"? " + (w.mode === "hotspot" ? "The hotspot turns off while connected. " : "") + "If it fails, the hotspot comes back. This network becomes preferred at boot.")) return;
     const body = {ssid: wf.jssid}; if (wf.jpw) body.password = wf.jpw;
     wifiCall("/api/wifi/connect", body, () => { wf.jpw = ""; });
   };
@@ -1041,7 +1361,7 @@ function updateCard(admin) {
     if (u.newer && u.signed) {
       const go2 = el("button", "pri", "⬆ Update to v" + u.latest); go2.disabled = busy;
       go2.onclick = async () => {
-        if (!confirm("Update dongie from v" + u.current + " to v" + u.latest + "?\n\nIt downloads ~3 MB, checks the signature, installs and restarts dongie (the page is gone for a few seconds). If the new version doesn't start, the old one comes back by itself.")) return;
+        if (!await askUser("Update dongie from v" + u.current + " to v" + u.latest + "?\n\nIt downloads ~3 MB, checks the signature, installs and restarts dongie (the page is gone for a few seconds). If the new version doesn't start, the old one comes back by itself.")) return;
         updMsg = "";
         try { await api("/api/update/apply", {method: "POST"}); upd.state = "downloading"; if (!updPoll) updPoll = setInterval(loadUpdate, 3000); } catch (e) { updMsg = "⚠ " + e.message; }
         renderTab();
@@ -1075,11 +1395,15 @@ function renderSystem() {
   const fl = card("Flash writes", "💾", "yellow");
   const fpts = hist && hist.points.filter(p => p.flash_kib_min != null);
   const favg = fpts && fpts.length ? fpts.reduce((a, p) => a + p.flash_kib_min, 0) / fpts.length : null;
+  const fboot = sy.flash_written_since_boot != null && sy.uptime_secs > 60 ? sy.flash_written_since_boot / 1024 / (sy.uptime_secs / 60) : null; // same number as on Home
+  const kibMin = v => v >= 1024 ? (v / 1024).toFixed(1) + " MiB" : v.toFixed(0) + " KiB";
   tiles(fl, [["Since boot", sy.flash_written_since_boot != null ? bytes(sy.flash_written_since_boot) : null], ["ext4 lifetime", sy.ext4_lifetime_kib != null ? bytes(sy.ext4_lifetime_kib * 1024) : null],
-    ["Avg rate", favg != null ? (favg >= 1024 ? (favg / 1024).toFixed(1) + " MiB" : favg.toFixed(0) + " KiB") : null, "/min"], ["≈ per day", favg != null ? bytes(favg * 1024 * 1440) : null]]);
-  if (hist && hist.points.length) fl.appendChild(lineChart(hist.points, [{key: "flash_kib_min", label: "written", color: "yellow", unit: " KiB/min"}], {id: "flash", min: 0, max: 200, h: 120, legend: true}));
+    ["Avg since boot", fboot != null ? kibMin(fboot) : null, "/min"], ["Avg last " + (range >= 86400 ? "24 h" : range >= 21600 ? "6 h" : "1 h"), favg != null ? kibMin(favg) : null, "/min"],
+    ["≈ per day", fboot != null ? bytes(fboot * 1024 * 1440) : null]]);
+  if (hist && hist.points.length) fl.appendChild(lineChart(hist.points, [{key: "flash_kib_min", label: "written per minute", color: "yellow", unit: " KiB/min"}], {id: "flash", min: 0, max: 200, h: 120, legend: true, nice: true, kib: true,
+    tick: v => v === 0 ? "0" : v >= 1024 ? +(v / 1024).toFixed(1) + " M" : Math.round(v) + " K"}));
   else noData(fl);
-  fl.appendChild(el("div", "mut small", "Measured from the eMMC's own write counter (whole chip, since boot). The chip doesn't report wear itself; a similar SK hynix 4 GB part is rated ~2.4 TB TBW (datasheet not verified)."));
+  fl.appendChild(el("div", "mut small", "Measured from the eMMC's own write counter (whole chip, since boot). The estimate per day is the average since boot times 24 h. The chip doesn't report wear itself; a similar SK hynix 4 GB part is rated ~2.4 TB TBW (datasheet not verified)."));
   g.appendChild(fl);
 
   const c3 = card("Memory history", "🧠", "mauve", rangeButtons());
@@ -1160,7 +1484,7 @@ function meshSettingsCard() {
   const sa = el("div", "actions");
   [["▶ Start", "start", !up], ["↻ Restart", "restart", up], ["⏹ Stop", "stop", up]].forEach(([t, act, show]) => {
     if (!show) return; const b = el("button", act === "start" ? "pri" : act === "stop" ? "danger" : null, t); b.disabled = mcfg.busy;
-    b.onclick = async () => { if (act === "stop" && !confirm("Stop muxtastic? Apps lose the node until it's started again (it starts again at boot if it's enabled).")) return;
+    b.onclick = async () => { if (act === "stop" && !await askUser("Stop muxtastic? Apps lose the node until it's started again (it starts again at boot if it's enabled).")) return;
       mcfg.busy = true; renderTab(); try { await api("/api/mesh/service", {method: "POST", json: {action: act}}); mcfg.msg = "✓ " + act + " done"; mcfg.msgCls = "good"; } catch (e) { mcfg.msg = "⚠ " + e.message; mcfg.msgCls = "bad"; }
       mcfg.busy = false; setTimeout(() => loadMesh(true), 1500); };
     sa.appendChild(b); });
@@ -1194,7 +1518,7 @@ function meshSettingsCard() {
   const a = el("div", "actions"), sv = el("button", "pri", mcfg.busy ? "⏳ Saving…" : "💾 Save" + (up ? " & restart" : "")); sv.disabled = mcfg.busy || !v.writable;
   sv.onclick = async () => {
     const body = {node_host: d.node_host.trim(), node_port: d.node_port, allow_admin_from: d.admin.split(/[,\s]+/).filter(Boolean), retention_days: d.retention_days};
-    if (body.allow_admin_from.length && !confirm("Allow admin packets to the node from " + body.allow_admin_from.join(", ") + "? Apps there can change the node's settings, channels and keys.")) return;
+    if (body.allow_admin_from.length && !await askUser("Allow admin packets to the node from " + body.allow_admin_from.join(", ") + "? Apps there can change the node's settings, channels and keys.")) return;
     mcfg.busy = true; mcfg.msg = ""; renderTab();
     try { const r = await api("/api/mesh/config", {method: "POST", json: body}); mcfg.data = r.config; mcfg.draft = clone(r.config.values); mcfg.draft.admin = mcfg.draft.allow_admin_from.join(", ");
       mcfg.msg = r.restart_error ? "⚠ saved, but restarting failed: " + r.restart_error : r.restarted ? "✓ saved, muxtastic restarted" : "✓ saved (muxtastic isn't running: start it to use it)"; mcfg.msgCls = r.restart_error ? "bad" : "good"; }
@@ -1274,8 +1598,94 @@ async function loadReticulum(force) {
   try { ret = await api("/api/reticulum"); retErr = ""; } catch (e) { retErr = e.message; }
   retAt = Date.now(); if (tab === "reticulum" || tab === "home") renderTab();
 }
-setInterval(() => { if (!document.hidden && (tab === "reticulum" || tab === "home")) loadReticulum(false); }, 10000);
+setInterval(() => { if (!document.hidden && (tab === "reticulum" || tab === "home")) loadReticulum(false); if (!document.hidden && tab === "reticulum") loadRetCfg(false); }, 10000);
 function bpsRate(bps) { return bps == null ? "—" : bytes(bps / 8) + "/s"; }
+// ---------- Reticulum settings (admin) ----------
+const rcf = {data: null, draft: null, busy: false, err: "", ok: "", at: 0};
+async function loadRetCfg(force) {
+  if (me.role !== "admin" || (!force && Date.now() - rcf.at < 10000)) return;
+  try { rcf.data = await api("/api/reticulum/config"); rcf.at = Date.now(); if (!rcf.draft) rcf.draft = JSON.parse(JSON.stringify((rcf.data.settings || {interfaces: []}).interfaces)); }
+  catch (e) { rcf.err = e.message; }
+  if (tab === "reticulum") renderTab();
+}
+function retFocused() { const a = document.activeElement; return a && $("reticulumGrid").contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName); }
+const RET_KINDS = [["tcp_client", "🌐 Transport node (TCP client)"], ["tcp_server", "📥 Accept connections (TCP server)"], ["auto", "📡 Local network (AutoInterface)"]];
+function retSettingsCard() {
+  const d = rcf.data, c = card("Settings", "⚙️", "peach");
+  if (!d) { c.appendChild(el("div", "hint", rcf.err || "Loading…")); return c; }
+  if (rcf.err) c.appendChild(el("div", "err", rcf.err));
+  if (rcf.ok) c.appendChild(el("div", "good", rcf.ok));
+  // on/off
+  const onTxt = d.choice === "on" ? "on (started by dongie at boot)" : d.choice === "off" ? "off (kept off at boot)" : d.enabled_at_boot ? "on at boot (systemd)" : "off at boot (not enabled in systemd)";
+  kv(c, [["Daemon", (d.active ? "running" : "stopped") + " · " + onTxt]]);
+  const sw = el("div", "actions");
+  const st = el("button", d.active ? null : "pri", d.active ? "⏹ Stop" : "▶ Start"); st.disabled = rcf.busy;
+  st.onclick = async () => {
+    if (d.active && !await askUser("Stop the Reticulum daemon? It also stays off after a reboot until you start it again.")) return;
+    rcf.busy = true; rcf.err = rcf.ok = ""; renderTab();
+    try { await api("/api/reticulum/service", {method: "POST", json: {action: d.active ? "stop" : "start"}}); rcf.ok = d.active ? "Stopped" : "Started; it also starts at boot now"; }
+    catch (e) { rcf.err = e.message; }
+    rcf.busy = false; await loadRetCfg(true); loadReticulum(true);
+  };
+  sw.appendChild(st); c.appendChild(sw);
+  // interfaces
+  c.appendChild(el("div", "vmhead", "Interfaces"));
+  c.appendChild(el("div", "mut small", d.settings
+    ? "Managed here: saved into the [interfaces] section of /etc/lnsd/config every time lnsd starts."
+    : "Right now the interfaces are whatever /etc/lnsd/config says (edited by hand; the Interfaces card shows what's running). Saving here takes over that section; the rest of the file (rpc_key etc.) stays as it is."));
+  const list = rcf.draft || [];
+  list.forEach((i, n) => {
+    const box = el("div", "retif");
+    const r1 = el("div", "vmrow");
+    const nm = el("input"); nm.value = i.name || ""; nm.placeholder = "Name"; nm.maxLength = 40; nm.oninput = () => { i.name = nm.value; };
+    const ty = el("select"); RET_KINDS.forEach(([k, l]) => { const o = el("option", null, l); o.value = k; o.selected = i.kind === k; ty.appendChild(o); });
+    ty.onchange = () => { i.kind = ty.value; if (i.kind !== "auto" && !i.port) i.port = 4242; renderTab(); };
+    const el1 = el("label", "chk"), en = el("input"); en.type = "checkbox"; en.checked = i.enabled !== false; en.onchange = () => { i.enabled = en.checked; };
+    el1.appendChild(en); el1.appendChild(el("span", null, "on"));
+    const rm = el("button", "small", "🗑"); rm.title = "Remove"; rm.onclick = () => { list.splice(n, 1); renderTab(); };
+    r1.appendChild(nm); r1.appendChild(ty); r1.appendChild(el1); r1.appendChild(rm); box.appendChild(r1);
+    const r2 = el("div", "vmrow"), inp = (k, ph, w, num) => { const x = el("input"); x.placeholder = ph; x.value = i[k] || (num ? "" : ""); if (num) { x.type = "number"; x.min = 1; x.max = 65535; x.value = i[k] || ""; } if (w) x.style.width = w; x.oninput = () => { i[k] = num ? +x.value : x.value; }; return x; };
+    if (i.kind === "tcp_client") { r2.appendChild(el("span", "small", "Host")); r2.appendChild(inp("host", "rns.example.org")); r2.appendChild(el("span", "small", "Port")); r2.appendChild(inp("port", "4242", "6.5em", true)); }
+    else if (i.kind === "tcp_server") { r2.appendChild(el("span", "small", "Listen on")); r2.appendChild(inp("listen_ip", "all addresses")); r2.appendChild(el("span", "small", "Port")); r2.appendChild(inp("port", "4242", "6.5em", true)); }
+    else { r2.appendChild(el("span", "small", "Devices")); r2.appendChild(inp("devices", "all, or e.g. wlan0")); r2.appendChild(el("span", "small", "Group")); r2.appendChild(inp("group_id", "default")); }
+    box.appendChild(r2);
+    if (i.kind === "tcp_server") box.appendChild(el("div", "mut small", "Other nodes connect to this stick: open the port for them in the firewall (Network tab) if it's on."));
+    if (i.kind === "auto") box.appendChild(el("div", "mut small", "Finds Reticulum nodes on the same network by itself (e.g. devices on the stick's hotspot: wlan0)."));
+    c.appendChild(box);
+  });
+  const ad = el("div", "vmrow");
+  [["tcp_client", "＋ Transport node"], ["tcp_server", "＋ TCP server"], ["auto", "＋ Local network"]].forEach(([k, l]) => {
+    const b = el("button", "small", l); b.disabled = list.length >= 8;
+    b.onclick = () => { list.push({name: k === "tcp_client" ? "transport node" : k === "tcp_server" ? "tcp server" : "local network", kind: k, enabled: true, host: "", port: k === "auto" ? 0 : 4242, listen_ip: "", devices: k === "auto" ? "wlan0" : "", group_id: ""}); rcf.draft = list; renderTab(); };
+    ad.appendChild(b);
+  });
+  c.appendChild(ad);
+  const a = el("div", "actions"), sv = el("button", "pri", rcf.busy ? "…" : (d.active ? "Save + restart lnsd" : "Save"));
+  sv.disabled = rcf.busy;
+  sv.onclick = async () => {
+    rcf.busy = true; rcf.err = rcf.ok = ""; renderTab();
+    try {
+      const r = await api("/api/reticulum/config", {method: "POST", json: {interfaces: list}});
+      rcf.ok = r.restarted ? "Saved, lnsd restarted ✓" : r.restart_error ? "" : "Saved ✓ (used when lnsd starts)";
+      if (r.restart_error) rcf.err = "Saved, but the restart failed: " + r.restart_error;
+    } catch (e) { rcf.err = e.message; }
+    rcf.busy = false; rcf.draft = null; await loadRetCfg(true); setTimeout(() => loadReticulum(true), 3000);
+  };
+  a.appendChild(sv);
+  if (d.settings) {
+    const fg = el("button", null, "Edit by hand instead"); fg.disabled = rcf.busy;
+    fg.title = "Stop managing the interfaces here; /etc/lnsd/config keeps what was last saved";
+    fg.onclick = async () => {
+      if (!await askUser("Stop managing the interfaces here? /etc/lnsd/config keeps the last saved ones; edit it by hand from now on.")) return;
+      rcf.busy = true; renderTab();
+      try { await api("/api/reticulum/config", {method: "POST", json: {forget: true}}); rcf.ok = "Interfaces are edited by hand again"; } catch (e) { rcf.err = e.message; }
+      rcf.busy = false; rcf.draft = null; await loadRetCfg(true);
+    };
+    a.appendChild(fg);
+  }
+  c.appendChild(a);
+  return c;
+}
 function renderReticulum() {
   const g = $("reticulumGrid"); g.textContent = "";
   if (!ret) { const c = card("Reticulum", "🕸", "teal"); c.appendChild(el("div", retErr ? "err" : "hint", retErr || "Loading…")); g.appendChild(c); return; }
@@ -1290,7 +1700,7 @@ function renderReticulum() {
   c1.appendChild(el("div", "mut small", "Leviculum (Rust Reticulum); dongie's build carries local patches, see contrib/lnsd/patches."));
   if (me.role === "admin") {
     const a = el("div", "actions"), b = el("button", null, "↻ Restart");
-    b.onclick = async () => { if (!confirm("Restart " + ret.unit_name + "? Paths are relearned from the network afterwards.")) return; b.disabled = true; try { await api("/api/reticulum/restart", {method: "POST"}); } catch (e) { alert("Restart failed: " + e.message); } setTimeout(() => loadReticulum(true), 3000); };
+    b.onclick = async () => { if (!await askUser("Restart " + ret.unit_name + "? Paths are relearned from the network afterwards.")) return; b.disabled = true; try { await api("/api/reticulum/restart", {method: "POST"}); } catch (e) { alert("Restart failed: " + e.message); } setTimeout(() => loadReticulum(true), 3000); };
     a.appendChild(b); c1.appendChild(a);
   }
   g.appendChild(c1);
@@ -1306,9 +1716,10 @@ function renderReticulum() {
     kv(c2, [["Now", bpsRate(i.rxs) + " in · " + bpsRate(i.txs) + " out"]]);
   });
   g.appendChild(c2);
+  if (me.role === "admin") g.appendChild(retSettingsCard());
 
   const c3 = card("Tables", "📚", "mauve");
-  if (st && st.tables.length) st.tables.forEach(t => { kv(c3, [[t.name, t.entries + " / " + t.capacity]]); bar(c3, t.entries / Math.max(1, t.capacity)); });
+  if (st && st.tables.length) st.tables.forEach(t => { const full = t.entries >= t.capacity; kv(c3, [[t.name, t.entries + " / " + t.capacity + (full ? " · full" : "")]]); bar(c3, t.entries / Math.max(1, t.capacity)); c3.lastChild.className = "bar"; }); // a full table is normal here, so no warning colours
   else c3.appendChild(el("div", "hint", "No table sizes (needs Leviculum lnsd)."));
   c3.appendChild(el("div", "mut small", "In RAM, capped by the daemon's storage profile. Full tables drop their oldest entries."));
   g.appendChild(c3);
@@ -1410,7 +1821,7 @@ function wgTunnel(x, admin) {
     const ud = el("button", x.active ? "" : "pri", x.active ? "Stop" : "▶ Start"); ud.disabled = wf.busy; ud.onclick = () => wifiCall("/api/wireguard/action", {name: x.name, action: x.active ? "down" : "up"}); a.appendChild(ud);
     const eb = el("button", null, "✏️ Edit"); eb.disabled = wf.busy; eb.onclick = () => wgOpen(x.name); a.appendChild(eb);
     const ab = el("button", null, x.autoconnect ? "Don't start at boot" : "Start at boot"); ab.disabled = wf.busy; ab.onclick = () => wifiCall("/api/wireguard/action", {name: x.name, action: x.autoconnect ? "autoconnect-off" : "autoconnect-on"}); a.appendChild(ab);
-    const db = el("button", "danger", "🗑 Delete"); db.style.marginLeft = "auto"; db.disabled = wf.busy; db.onclick = () => { if (confirm("Delete the WireGuard tunnel " + x.name + "? Its keys are gone afterwards.")) wifiCall("/api/wireguard/action", {name: x.name, action: "delete"}); }; a.appendChild(db);
+    const db = el("button", "danger", "🗑 Delete"); db.style.marginLeft = "auto"; db.disabled = wf.busy; db.onclick = async () => { if (await askUser("Delete the WireGuard tunnel " + x.name + "? Its keys are gone afterwards.")) wifiCall("/api/wireguard/action", {name: x.name, action: "delete"}); }; a.appendChild(db);
     t.appendChild(a);
   }
   return t;
@@ -1454,7 +1865,7 @@ function wgRender() {
   if (!wge.isNew) {
     const sp = el("span", "wgsp"); kr.appendChild(sp);
     if (d.private_key === null) {
-      const g = el("button", "small", "🎲 New key pair"); g.onclick = () => { if (confirm("Make a new key pair for this stick? Every peer then needs the new public key, or the tunnel stops working.")) { d.private_key = "generate"; wgRender(); } }; kr.appendChild(g);
+      const g = el("button", "small", "🎲 New key pair"); g.onclick = async () => { if (await askUser("Make a new key pair for this stick? Every peer then needs the new public key, or the tunnel stops working.")) { d.private_key = "generate"; wgRender(); } }; kr.appendChild(g);
       const pk = el("button", "small", "📥 Paste a key"); pk.onclick = () => { d.private_key = "set"; wgRender(); }; kr.appendChild(pk);
     } else { const k = el("button", "small", "↩ Keep current"); k.onclick = () => { d.private_key = null; d.newkey = ""; wgRender(); }; kr.appendChild(k); }
   }
@@ -1481,7 +1892,7 @@ function wgRender() {
     m.appendChild(nm); m.appendChild(el("div", "wgsub", [p.allowed_ips || "no allowed IPs", p.endpoint ? "↔ " + p.endpoint : null].filter(Boolean).join("  ·  ")));
     sm.appendChild(m);
     const flags = el("span", "pills"); if (p.psk_set || p.psk) flags.appendChild(pill("🔐 psk")); if (/(^|[,\s])(0\.0\.0\.0\/0|::\/0)([,\s]|$)/.test(p.allowed_ips)) flags.appendChild(pill("all traffic", "ok")); sm.appendChild(flags);
-    const rm = el("button", "ghost small danger", "🗑"); rm.title = "remove this peer"; rm.onclick = e => { e.preventDefault(); if (!p.public_key || confirm("Remove " + (p.name || "this peer") + "? (only on save)")) { d.peers.splice(i, 1); wgRender(); } }; sm.appendChild(rm);
+    const rm = el("button", "ghost small danger", "🗑"); rm.title = "remove this peer"; rm.onclick = async e => { e.preventDefault(); if (!p.public_key || await askUser("Remove " + (p.name || "this peer") + "? (only on save)")) { d.peers.splice(i, 1); wgRender(); } }; sm.appendChild(rm);
     box.appendChild(sm);
     const g = el("div", "wggrid");
     wgField(g, "Name", p.name, x => p.name = x, {ph: "e.g. Home router, Phone 📱", hint: "optional, max 40", check: x => Array.from(x).length <= 40 && !/[\u0000-\u001f\u007f]/.test(x), live: x => { nm.firstChild.textContent = x || "unnamed"; }});
@@ -1634,7 +2045,7 @@ function notifySettingsCard() {
   const c = card("Notifications", "🔔", "sky"), list = stg.draft.notify, saved = stg.data.values.notify;
   c.appendChild(stgBadge("notify"));
   if (!list.length) c.appendChild(el("div", "hint", "No targets yet. Add ntfy, a webhook, Meshtastic (a node on port 4403 or muxtastic on 4404) or LXMF (Reticulum, needs lnsd on the stick)."));
-  const names = {sms: "SMS", call: "incoming call", missed_call: "missed call", voicemail: "voicemail"};
+  const names = {sms: "SMS", call: "incoming call", missed_call: "missed call", voicemail: "voicemail", link: "mobile data back", data_usage: "data limit"};
   list.forEach((t, i) => {
     const box = el("div", "stg-target");
     const head = el("div", "stg-row");
@@ -1721,7 +2132,7 @@ function notifyCard() {
     c.appendChild(el("div", "hint", "No [[notify]] targets yet. Add ntfy, webhook or Meshtastic (node or muxtastic) targets to /etc/dongie/config.toml and restart dongie."));
     return c;
   }
-  const names = {sms: "SMS", call: "incoming call", missed_call: "missed call", voicemail: "voicemail"};
+  const names = {sms: "SMS", call: "incoming call", missed_call: "missed call", voicemail: "voicemail", link: "mobile data back", data_usage: "data limit"};
   notif.targets.forEach((t, i) => {
     const r = notif.results && notif.results[i];
     const v = t.error ? ["⚠ " + t.error, "bad"] : r ? [r.ok ? "✅ " + (r.detail || "test sent") : "⚠ " + r.error, r.ok ? "good" : "bad"] : [t.events.map(e => names[e] || e).join(", ") + (t.events.includes("sms") && !t.include_text ? " (no SMS text)" : ""), null];
@@ -1742,7 +2153,7 @@ function actBtn(label, action, confirmText, danger) {
   const b = el("button", danger ? "danger" : "", label);
   b.onclick = async ev => {
     ev.stopPropagation();
-    if (confirmText && !confirm(confirmText)) return;
+    if (confirmText && !await askUser(confirmText)) return;
     b.disabled = true;
     try { const r = await api("/api/action/" + action, {method: "POST"}); if (r.note) b.textContent = r.note; setTimeout(refresh, 1500); }
     catch (e) { alert(label + " failed: " + e.message); }
@@ -1771,10 +2182,10 @@ function ussdCard() {
     finally { ussd.busy = false; renderTab(); }
   };
   const go = el("button", "pri", waiting ? "Answer" : "Send"); go.disabled = ussd.busy;
-  go.onclick = () => {
+  go.onclick = async () => {
     if (waiting) { if (ussd.answer.trim()) run("respond", {text: ussd.answer}); return; }
     if (!ussd.code.trim()) return;
-    if (!confirm("Send " + ussd.code.trim() + "?\n\nFor USSD the modem leaves LTE for 3G: the data connection (and Tailscale over it) stalls for about 20-30 s. On some modems the reply never comes.")) return;
+    if (!await askUser("Send " + ussd.code.trim() + "?\n\nFor USSD the modem leaves LTE for 3G: the data connection (and Tailscale over it) stalls for about 20-30 s. On some modems the reply never comes.")) return;
     run("initiate", {code: ussd.code});
   };
   inp.onkeydown = e => { if (e.key === "Enter") go.onclick(); };
@@ -1798,7 +2209,7 @@ async function loadFeats(force) {
   } catch (_) {}
 }
 async function setFeat(name, on, ask) {
-  if (ask && !confirm(ask)) return;
+  if (ask && !await askUser(ask)) return;
   featf.busy = name; featf.err = ""; renderTab();
   try { const r = await api("/api/features/" + name, {method: "POST", json: {on}}); feats = Object.assign({}, feats, r); }
   catch (e) { featf.err = name + ": " + e.message; }
@@ -1830,7 +2241,7 @@ function accessName(a) { return a === "volte" ? "VoLTE" : "VoWiFi"; }
 function accessSub(i) { return (i.access === "volte" ? "IMS over LTE" : "IMS over the internet (Wi-Fi or LTE data)") + (i.fallback ? " · fallback" : ""); }
 async function setImsMode(m) {
   const calls = status && status.ims ? status.ims.active_calls : 0;
-  if (calls && !confirm("A call is up. Switching the calling mode ends it. Switch anyway?")) { renderTab(); return; }
+  if (calls && !await askUser("A call is up. Switching the calling mode ends it. Switch anyway?")) { renderTab(); return; }
   featf.busy = "vowifi"; featf.err = ""; renderTab();
   try { const r = await api("/api/ims/mode", {method: "POST", json: {mode: m}}); feats = Object.assign({}, feats, r); }
   catch (e) { featf.err = "vowifi: " + e.message; }
@@ -1960,7 +2371,7 @@ function simCard(x) {
       if (!/^\d{4,8}$/.test(simf.pin)) { simf.err = "PIN: 4-8 digits"; renderTab(); return; }
       if (puk && !/^\d{8}$/.test(simf.puk)) { simf.err = "PUK: 8 digits"; renderTab(); return; }
       const left = puk ? x.puk_retries : x.pin_retries, last = left === 1;
-      if (last && !confirm("Only ONE " + (puk ? "PUK" : "PIN") + " attempt is left. " + (puk ? "A wrong PUK now blocks the SIM for good." : "A wrong PIN now locks the SIM with its PUK.") + "\n\nTry this " + (puk ? "PUK" : "PIN") + "?")) return;
+      if (last && !await askUser("Only ONE " + (puk ? "PUK" : "PIN") + " attempt is left. " + (puk ? "A wrong PUK now blocks the SIM for good." : "A wrong PIN now locks the SIM with its PUK.") + "\n\nTry this " + (puk ? "PUK" : "PIN") + "?")) return;
       simf.busy = true; simf.err = simf.ok = ""; renderTab();
       try { simInfo = await api("/api/sim/unlock", {method: "POST", json: {pin: simf.pin, puk: puk ? simf.puk : "", save: simf.save, last_try: last}}); simf.ok = "Unlocked ✓" + (simf.save ? " PIN saved." : "") + " The modem now registers; LTE follows in ~30 s."; simf.pin = simf.puk = ""; }
       catch (e) { simf.err = e.message; loadSim(true); }
@@ -1971,7 +2382,7 @@ function simCard(x) {
     c.appendChild(el("div", "hint", puk ? "⚠ After 3 wrong PINs the SIM wants its PUK (on the card the SIM came on). 10 wrong PUKs block the SIM for good." : "⚠ 3 wrong PINs lock the SIM with its PUK. A saved PIN is only tried automatically while 2+ attempts are left, and deleted if the SIM rejects it."));
   } else if (x.saved) {
     const a = el("div", "actions"), b = el("button", null, "Forget saved PIN"); b.disabled = simf.busy;
-    b.onclick = async () => { if (!confirm("Delete the saved PIN? After the next reboot you'll have to enter it here again.")) return; try { simInfo = await api("/api/sim/forget", {method: "POST", json: {}}); simf.ok = "Saved PIN deleted."; } catch (e) { simf.err = e.message; } renderTab(); };
+    b.onclick = async () => { if (!await askUser("Delete the saved PIN? After the next reboot you'll have to enter it here again.")) return; try { simInfo = await api("/api/sim/forget", {method: "POST", json: {}}); simf.ok = "Saved PIN deleted."; } catch (e) { simf.err = e.message; } renderTab(); };
     a.appendChild(b); c.appendChild(a);
   }
   return c;
@@ -2004,7 +2415,7 @@ function netselCard(n) {
   const b = el("button", "pri", "Apply"); b.disabled = busy;
   b.onclick = async () => {
     const v = sel.value; if (v === n.network) return;
-    if (!confirm("Switch the mobile network to " + (v ? netName(n, v) : "automatic") + "?\n\nThe data connection (and Tailscale over it) drops for a moment. If the stick isn't connected again within " + Math.round(n.safety_secs / 60 * 10) / 10 + " min, it switches back to automatic by itself.")) return;
+    if (!await askUser("Switch the mobile network to " + (v ? netName(n, v) : "automatic") + "?\n\nThe data connection (and Tailscale over it) drops for a moment. If the stick isn't connected again within " + Math.round(n.safety_secs / 60 * 10) / 10 + " min, it switches back to automatic by itself.")) return;
     b.disabled = true;
     try { await api("/api/network/select", {method: "POST", json: {network: v}}); } catch (e) { alert("Network change failed: " + e.message); }
     loadNetSel(true);
@@ -2028,51 +2439,15 @@ const CALL_CLS = {answered: "good", voicemail: "ok", ringing: "ok", dialing: "ok
 function imsCard(i, admin) {
   const c = card("Calls (IMS)", "📞", "green", pill(i.registered ? "registered" : (i.status || "down"), i.registered ? "good" : i.status === "connecting" || i.status === "reconnecting" ? "ok" : "bad"));
   hero(c, i.registered ? accessName(i.access) : "offline", i.registered ? accessSub(i) + " · since " + ago(i.since).replace(" ago", "") : (i.last_error_at ? "last error " + ago(i.last_error_at) : ""), i.registered ? "good" : "bad");
-  kv(c, [["Registrations", String(i.registrations ?? 0)], ["Incoming calls", i.on_call === "reject" ? "rejected (busy)" : "ring · answer in browser"],
+  kv(c, [["Registrations", String(i.registrations ?? 0)], ["Incoming calls", i.on_call === "reject" ? "rejected (busy)" : "ring · answer in the browser or a phone app"],
     ["Number", admin ? i.msisdn : undefined], ["Inner IP", admin ? i.inner_ip : undefined],
     ["P-CSCF", admin && i.pcscf && i.pcscf.length ? i.pcscf.join(", ") : undefined],
     ["Last error", admin && i.last_error ? i.last_error : undefined, "bad"], ["dongie-ims", i.version]], true);
   if (admin && feats && feats.vowifi.installed) c.appendChild(vowifiRow());
   if (admin) {
-    if (callsSupported()) {
-      const d = el("div", "dial"), inp = el("input"); inp.placeholder = "+34… or 6…"; inp.inputMode = "tel"; inp.id = "dialTo"; inp.value = dialDraft;
-      inp.oninput = () => { dialDraft = inp.value; };
-      const b = el("button", "pri", "📞 Call"); b.disabled = !i.registered || pcCallId != null;
-      const go = () => { const to = inp.value.replace(/[\s()-]/g, ""); if (to) dialNumber(to); };
-      b.onclick = go; inp.onkeydown = e => { if (e.key === "Enter") go(); };
-      d.appendChild(inp); d.appendChild(b); c.appendChild(d);
-      c.appendChild(el("div", "hint", "Calls use this browser's microphone and speaker. Outgoing calls are charged to the SIM."));
-    } else {
-      const h = el("div", "hint"), dn = status.tailscale && status.tailscale.dns_name;
-      h.appendChild(document.createTextNode("📞 Browser calls need HTTPS (microphone access). "));
-      if (dn) { const a = el("a", null, "Open https://" + dn); a.href = "https://" + dn + "/#mobile"; h.appendChild(a); }
-      c.appendChild(h);
-    }
-    if (!calls.length) c.appendChild(el("div", "msg-empty", "No calls yet 🐹" + (me.persist ? "" : " (call log is RAM only)")));
-    else {
-      const tw = el("div", "tscroll"), t = el("table"), hr = el("tr");
-      ["When", "Number", "Result", "Codec", ""].forEach(x => hr.appendChild(el("th", null, x))); t.appendChild(hr);
-      calls.slice(0, 10).forEach(x => {
-        const r = el("tr");
-        r.appendChild(el("td", null, new Date(x.at * 1000).toLocaleString()));
-        r.appendChild(el("td", null, (x.dir === "out" ? "↗ " : "↙ ") + who(x.from)));
-        const vmTxt = x.result === "voicemail" ? (x.voicemail ? "📼 " + mmss(x.voicemail_secs) : "📼 no message") : null;
-        const rc = el("td"); rc.appendChild(pill(vmTxt || (x.result + (x.ended && x.ended_at && x.result === "answered" ? " · " + dur(x.ended_at - x.at).trim() : "")), CALL_CLS[x.result])); r.appendChild(rc);
-        r.appendChild(el("td", null, x.codec || (x.codecs || []).join(", ") || "—"));
-        const ac = el("td");
-        if (!x.ended && x.result === "ringing") {
-          const b = el("button", null, "✋ Reject");
-          b.onclick = async () => { b.disabled = true; try { await api("/api/calls/" + x.id + "/reject", {method: "POST"}); await loadCalls(true); } catch (e) { alert("Reject failed: " + e.message); b.disabled = false; } };
-          ac.appendChild(b);
-        } else if (x.from) {
-          const b = el("button", "small", nameFor(x.from) ? "✏️" : "👤"); b.title = nameFor(x.from) ? "Rename contact" : "Save as contact";
-          b.onclick = () => editContact(x.from); ac.appendChild(b);
-        }
-        r.appendChild(ac); t.appendChild(r);
-      });
-      tw.appendChild(t); c.appendChild(tw);
-    }
-    c.appendChild(voicemailBox());
+    const a = el("div", "actions"), b = el("button", "pri", "📞 Open Calls"); b.onclick = () => go("calls");
+    a.appendChild(b); c.appendChild(a);
+    c.appendChild(el("div", "hint", "Dialer, call history, voicemail, phone apps and the ringtone are in the Calls tab."));
   }
   return c;
 }
@@ -2081,7 +2456,7 @@ function imsCard(i, admin) {
 const vmst = {data: null, busy: false, err: "", ok: "", rec: null, draft: null};
 function mmss(s) { s = s || 0; return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
 async function loadVm(force) {
-  if (me.role !== "admin" || tab !== "mobile") return;
+  if (me.role !== "admin" || tab !== "calls") return;
   try {
     const r = await api("/api/ims/voicemail"), key = JSON.stringify(r);
     if (key === loadVm.key && !force) return;
@@ -2124,11 +2499,16 @@ async function recordGreeting() {
     setTimeout(() => { if (vmst.rec === mr) mr.stop(); }, 60000);
   } catch (e) { vmst.err = "Microphone: " + e.message; renderTab(); }
 }
-function voicemailBox() {
-  const box = el("div", "vmbox"), d = vmst.data;
-  box.appendChild(el("div", "vmhead", "📼 Voicemail"));
-  if (!d) { loadVm(true); box.appendChild(el("div", "mut small", "…")); return box; }
-  const cf = vmst.draft || d.config || {};
+function voicemailBox(solo) {
+  const box = el("details", "vmbox"), d = vmst.data, head = el("summary", "vmhead", "📼 Voicemail");
+  box.appendChild(head);
+  if (!d) { loadVm(true); box.open = true; box.appendChild(el("div", "mut small", "…")); return box; }
+  const cf = vmst.draft || d.config || {}, saved = d.config || {};
+  head.appendChild(pill(saved.mode === "now" ? "takes every call" : saved.mode === "delay" ? "after " + (saved.delay_secs || 20) + " s" : "off", saved.mode && saved.mode !== "off" ? "good" : ""));
+  if ((d.voicemail || []).length) head.appendChild(pill(d.voicemail.length + " message" + (d.voicemail.length === 1 ? "" : "s"), "ok"));
+  box.open = vmst.open != null ? vmst.open : (saved.mode && saved.mode !== "off") || (d.voicemail || []).length > 0;
+  head.onclick = () => { vmst.open = !box.open; };
+  if (solo) box.open = true;
   if (vmst.err) box.appendChild(el("div", "err", vmst.err));
   if (vmst.ok) box.appendChild(el("div", "good", vmst.ok));
   // settings
@@ -2141,15 +2521,24 @@ function voicemailBox() {
   if (cf.mode !== "off") {
     const r2 = el("div", "vmrow"), g = el("select");
     r2.appendChild(el("span", "small", "Greeting"));
-    [["none", "nothing"], ["beep", "beep only"], ["file", "my greeting + beep"]].forEach(([k, l]) => { const o = el("option", null, l); o.value = k; o.selected = cf.greeting === k; g.appendChild(o); });
+    [["none", "nothing"], ["beep", "beep only"], ["modem", "📞 56K dial-up modem + beep"], ["fax", "📠 fax machine + beep"], ["file", "my greeting + beep"]].forEach(([k, l]) => { const o = el("option", null, l); o.value = k; o.selected = cf.greeting === k; g.appendChild(o); });
     g.onchange = () => { cf.greeting = g.value; renderTab(); };
     r2.appendChild(g);
     const mx = el("input"); mx.type = "number"; mx.min = 10; mx.max = 300; mx.value = cf.max_secs || 120; mx.style.width = "4.5em"; mx.oninput = () => { cf.max_secs = +mx.value; };
     r2.appendChild(el("span", "small", "max")); r2.appendChild(mx); r2.appendChild(el("span", "small", "s"));
     box.appendChild(r2);
+    const ru = el("div", "vmrow"), ul = el("label", "chk"), uc = el("input"); uc.type = "checkbox"; uc.checked = !!cf.unknown_only;
+    uc.onchange = () => { cf.unknown_only = uc.checked; };
+    ul.appendChild(uc); ul.appendChild(el("span", null, "Only callers who aren't in 👥 Contacts (contacts get the carrier's voicemail as usual; hidden numbers count as unknown)"));
+    ru.appendChild(ul); box.appendChild(ru);
+    if (cf.greeting === "modem" || cf.greeting === "fax") {
+      const rm = el("div", "vmrow");
+      rm.appendChild(wavPlayer("/api/ims/greeting/" + cf.greeting)); rm.appendChild(el("span", "mut small", cf.greeting === "fax" ? "fax answering, ~13 s, then the beep (robodialers tend to log the number as a fax)" : "56K handshake, ~8 s, then the beep"));
+      box.appendChild(rm);
+    }
     // greeting file
     const r3 = el("div", "vmrow");
-    if (d.greeting_file) { const a = el("audio"); a.controls = true; a.preload = "none"; a.src = "/api/ims/greeting?t=" + d.greeting_file.bytes; r3.appendChild(a); r3.appendChild(el("span", "mut small", d.greeting_file.secs + " s")); }
+    if (d.greeting_file) { r3.appendChild(wavPlayer("/api/ims/greeting?t=" + d.greeting_file.bytes)); r3.appendChild(el("span", "mut small", d.greeting_file.secs + " s")); }
     else r3.appendChild(el("span", "mut small", "no greeting file yet"));
     const up = el("input"); up.type = "file"; up.accept = "audio/*"; up.style.display = "none"; up.onchange = () => { if (up.files[0]) uploadGreeting(up.files[0]); };
     const ub = el("button", null, "Upload file…"); ub.disabled = vmst.busy || !!vmst.rec; ub.onclick = () => up.click();
@@ -2163,7 +2552,7 @@ function voicemailBox() {
   save.disabled = vmst.busy || !!vmst.rec;
   save.onclick = async () => {
     vmst.busy = true; vmst.err = vmst.ok = ""; renderTab();
-    try { await api("/api/ims/voicemail/config", {method: "POST", json: {mode: cf.mode, delay_secs: cf.delay_secs || 20, greeting: cf.greeting || "beep", max_secs: cf.max_secs || 120}}); vmst.ok = "Saved ✓"; }
+    try { await api("/api/ims/voicemail/config", {method: "POST", json: {mode: cf.mode, delay_secs: cf.delay_secs || 20, greeting: cf.greeting || "beep", max_secs: cf.max_secs || 120, unknown_only: !!cf.unknown_only}}); vmst.ok = "Saved ✓"; }
     catch (e) { vmst.err = e.message; } finally { vmst.busy = false; await loadVm(true); }
   };
   a.appendChild(save); box.appendChild(a);
@@ -2172,20 +2561,397 @@ function voicemailBox() {
   const list = d.voicemail || [];
   if (list.length) {
     const tw = el("div", "tscroll"), t = el("table"), hr = el("tr");
-    ["When", "From", "Length", "", ""].forEach(x => hr.appendChild(el("th", null, x))); t.appendChild(hr);
+    ["When", "From", "Length", "", "", ""].forEach(x => hr.appendChild(el("th", null, x))); t.appendChild(hr);
     list.forEach(v => {
       const r = el("tr");
       r.appendChild(el("td", null, new Date(v.at * 1000).toLocaleString()));
       r.appendChild(el("td", null, who(v.from)));
       r.appendChild(el("td", null, mmss(v.secs)));
-      const pc = el("td"), au = el("audio"); au.controls = true; au.preload = "none"; au.src = "/api/ims/voicemail/" + v.id + ".wav"; pc.appendChild(au); r.appendChild(pc);
+      const pc = el("td"); pc.appendChild(wavPlayer("/api/ims/voicemail/" + v.id + ".wav")); r.appendChild(pc);
+      const lc = el("td"), dl = el("button", "small", "⬇"); dl.title = "Download";
+      dl.onclick = () => {
+        const at = new Date(v.at * 1000), p2 = n => String(n).padStart(2, "0");
+        wavDownload("/api/ims/voicemail/" + v.id + ".wav", "voicemail-" + at.getFullYear() + p2(at.getMonth() + 1) + p2(at.getDate()) + "-" + p2(at.getHours()) + p2(at.getMinutes()) + "-" + String(v.from || "unknown").replace(/[^0-9A-Za-z+]/g, "") + ".wav");
+      };
+      lc.appendChild(dl); r.appendChild(lc);
       const dc = el("td"), del = el("button", "small", "🗑"); del.title = "Delete";
-      del.onclick = async () => { if (!confirm("Delete this voicemail?")) return; try { await api("/api/ims/voicemail/" + v.id, {method: "DELETE"}); await loadVm(true); } catch (e) { alert(e.message); } };
+      del.onclick = async () => { if (!await askUser("Delete this voicemail?")) return; try { await api("/api/ims/voicemail/" + v.id, {method: "DELETE"}); await loadVm(true); } catch (e) { alert(e.message); } };
       dc.appendChild(del); r.appendChild(dc); t.appendChild(r);
     });
     tw.appendChild(t); box.appendChild(tw);
   } else box.appendChild(el("div", "mut small", "No voicemails."));
   return box;
+}
+// ---------- link watch: uplink, watchdog, data limit ----------
+let lw = null, lwBusy = false, lwDraft = null, lwMsg = "";
+const UPLINK_NAME = {lte: "Mobile data", wifi: "Wi-Fi", usb: "USB / cable", other: "Other"}, UPLINK_ICON = {lte: "📡", wifi: "📶", usb: "🔌", other: "❓"};
+async function loadLw(force) {
+  if (!["home", "mobile", "network"].includes(tab) && !force) return;
+  try {
+    const r = await api("/api/linkwatch"), key = JSON.stringify([r.uplink_dev, r.state, r.events.length, r.settings, r.pause_reason, Math.round((r.next_step_in || 0) / 20)]);
+    lw = r; if (key === loadLw.key && !force) return; loadLw.key = key;
+    if (!lwDraft) lwDraft = Object.assign({}, r.settings);
+    const a = document.activeElement; if (!(a && /^(INPUT|SELECT)$/.test(a.tagName))) renderTab();
+  } catch (_) {}
+}
+async function saveLw(patch, okMsg) {
+  lwBusy = true; lwMsg = ""; renderTab();
+  try { const next = Object.assign({}, lw.settings, lwDraft || {}, patch || {}); await api("/api/linkwatch", {method: "POST", json: next}); lwDraft = null; toast(okMsg || "Saved ✓", "good"); }
+  catch (e) { toast(e.message, "bad"); }
+  finally { lwBusy = false; await loadLw(true); renderTab(); }
+}
+function uplinkCard() {
+  const k = lw && lw.uplink_kind, c = card("Uplink", "🔀", "sapphire", lw ? pill(k ? UPLINK_NAME[k] : "none", k ? "good" : "bad") : null);
+  if (!lw) { noData(c, "loading…"); return c; }
+  hero(c, k ? UPLINK_ICON[k] + " " + UPLINK_NAME[k] : "No uplink", k ? lw.uplink_dev + " carries the traffic · since " + ago(lw.uplink_since).replace(" ago", "") : "no default route");
+  if (lw.standby.length) kv(c, [["Standby", lw.standby.map(x => UPLINK_NAME[x[1]] + " (" + x[0] + ")").join(", ")]]);
+  else if (k) c.appendChild(el("div", "mut small", "No second uplink right now: if this one goes, the stick is offline."));
+  const sw = lw.events.filter(e => e.kind === "uplink").slice(0, 6);
+  if (sw.length) { c.appendChild(el("div", "line", "Last changes")); sw.forEach(e => { const r = el("div", "small"); r.appendChild(el("span", "mut", ago(e.at) + " · ")); r.appendChild(document.createTextNode(e.text)); c.appendChild(r); }); }
+  else if (me.role === "admin") c.appendChild(el("div", "mut small", "No change of uplink seen yet. The route with the lowest metric wins; NetworkManager prefers Wi-Fi over mobile data."));
+  return c;
+}
+function watchdogCard() {
+  const s = lw.settings, d = lwDraft || (lwDraft = Object.assign({}, s));
+  const cls = {ok: "good", down: "bad", acting: "ok", paused: "ok", off: ""}[lw.state] || "";
+  const c = card("Watchdog", "🐕", "peach", pill(lw.state === "off" ? "off" : lw.state === "ok" ? "watching" : lw.state, cls));
+  const say = lw.state === "off" ? "Not watching. Turn it on and the stick brings mobile data back by itself."
+    : lw.state === "ok" ? "Mobile data works" + (lw.ping_trusted && lw.last_ping_ok ? " · last answer through the modem " + ago(lw.last_ping_ok) : s.ping_host ? " · no ping answer seen yet, so only the modem's state counts" : "")
+    : lw.state === "paused" ? "Down since " + ago(lw.down_since) + ", not acting: " + (lw.pause_reason || "waiting")
+    : lw.state === "acting" ? "Down since " + ago(lw.down_since) + ", working on it…"
+    : "Down since " + ago(lw.down_since) + (s.watchdog ? (lw.next_step_in != null ? " · next step in " + Math.max(0, lw.next_step_in) + " s" : "") : " · the watchdog is off, so nothing is done");
+  c.appendChild(el("div", lw.state === "down" || lw.state === "paused" ? "bad" : "", say));
+  const r1 = el("div", "vmrow"), tg = el("button", s.watchdog ? null : "pri", s.watchdog ? "Turn off" : "Turn on"); tg.disabled = lwBusy;
+  tg.onclick = () => saveLw({watchdog: !s.watchdog}, s.watchdog ? "Watchdog off" : "Watchdog on ✓");
+  r1.appendChild(tg);
+  const num = (label, key, min, max, unit) => { const i = el("input"); i.type = "number"; i.min = min; i.max = max; i.value = d[key]; i.style.width = "5.5em"; i.oninput = () => { d[key] = +i.value; };
+    r1.appendChild(el("span", "small", label)); r1.appendChild(i); if (unit) r1.appendChild(el("span", "small", unit)); };
+  num("act after", "after_secs", 60, 3600, "s down");
+  c.appendChild(r1);
+  const r2 = el("div", "vmrow"), ph = el("input"); ph.value = d.ping_host; ph.placeholder = "empty = modem state only"; ph.style.flex = "1"; ph.oninput = () => { d.ping_host = ph.value; };
+  r2.appendChild(el("span", "small", "Ping through the modem")); r2.appendChild(ph); c.appendChild(r2);
+  const l = el("label", "chk"), rc = el("input"); rc.type = "checkbox"; rc.checked = !!d.radio_cycle; rc.onchange = () => { d.radio_cycle = rc.checked; };
+  l.appendChild(rc); l.appendChild(el("span", null, "If reconnecting doesn't help, turn the modem's radio off and on")); c.appendChild(l);
+  const a = el("div", "actions"), sv = el("button", "pri", "Save"); sv.disabled = lwBusy; sv.onclick = () => saveLw(); a.appendChild(sv); c.appendChild(a);
+  c.appendChild(el("div", "hint", "After the time above without mobile data it reconnects LTE; after the same time again it switches the radio off and on; then it waits 30 min before the next round. It never acts during a call, with a locked or missing SIM, or while a network choice is being tried. The ping is one small packet a minute (about 7 MB a month) and catches a connection that looks up but carries nothing."));
+  const ev = lw.events.filter(e => e.kind !== "uplink" && e.kind !== "data").slice(0, 8);
+  if (ev.length) { c.appendChild(el("div", "line", "History")); ev.forEach(e => { const r = el("div", "small"); r.appendChild(el("span", "mut", new Date(e.at * 1000).toLocaleString([], {dateStyle: "short", timeStyle: "short"}) + " · ")); r.appendChild(el("span", e.kind === "down" ? "bad" : e.kind === "up" ? "good" : "", e.text)); c.appendChild(r); }); }
+  else c.appendChild(el("div", "mut small", "No outage noted yet."));
+  return c;
+}
+function dataLimitRow(c, u) {
+  if (!lw) return;
+  const lim = lw.settings.data_limit_mb, used = u.month_rx + u.month_tx;
+  if (lim) { kv(c, [["This month", bytes(used) + " of " + bytes(lim * 1048576) + " · " + Math.round(used / (lim * 1048576) * 100) + " %"]]); bar(c, used / (lim * 1048576)); }
+  if (me.role !== "admin") return;
+  const r = el("div", "vmrow"), i = el("input"); i.type = "number"; i.min = 0; i.value = lim || ""; i.placeholder = "none"; i.style.width = "7em";
+  const b = el("button", "small", "Set limit"); b.disabled = lwBusy; b.onclick = () => saveLw({data_limit_mb: Math.max(0, Math.round(+i.value || 0))}, +i.value ? "Limit saved ✓" : "Limit removed");
+  r.appendChild(el("span", "small", "Monthly limit")); r.appendChild(i); r.appendChild(el("span", "small", "MB")); r.appendChild(b);
+  r.appendChild(el("span", "mut small", "a notification goes out at 80 % and 100 % (tick \"data limit\" on a target in Settings)"));
+  c.appendChild(r);
+}
+// ---------- phone apps (SIP) ----------
+const sipst = {data: null, busy: false, err: "", ok: "", user: "", pw: "", shown: null, port: null};
+async function loadSip(force) {
+  if (me.role !== "admin" || tab !== "calls") return;
+  try {
+    const r = await api("/api/ims/sip"), key = JSON.stringify(r);
+    if (key === loadSip.key && !force) return;
+    loadSip.key = key; sipst.data = r;
+    if (!(document.activeElement && ["INPUT", "SELECT", "AUDIO"].includes(document.activeElement.tagName)) && !vmst.rec) renderTab();
+  } catch (_) {}
+}
+function genPassword() {
+  const a = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let out = "";
+  while (out.length < 20) { const r = crypto.getRandomValues(new Uint8Array(32)); for (const x of r) if (x < 224 && out.length < 20) out += a[x % a.length]; } // 224 = 4 x 56: no bias
+  return out;
+}
+async function sipDo(path, opts, okMsg) {
+  sipst.busy = true; sipst.err = sipst.ok = ""; renderTab();
+  try { const r = await api(path, opts); sipst.ok = r.warning ? "⚠ " + r.warning : okMsg; return true; }
+  catch (e) { sipst.err = e.message; return false; }
+  finally { sipst.busy = false; await loadSip(true); renderTab(); }
+}
+async function sipSetPassword(user, pw) {
+  if (await sipDo("/api/ims/sip/account", {method: "POST", json: {user, password: pw}}, "Saved ✓")) { sipst.shown = {user, pw}; sipst.user = sipst.pw = ""; renderTab(); }
+}
+function phoneAppsBox(solo) {
+  const box = el("details", "vmbox"), d = sipst.data, head = el("summary", "vmhead", "📱 Phone apps (SIP)");
+  box.appendChild(head);
+  if (!d) { loadSip(true); box.open = true; box.appendChild(el("div", "mut small", "…")); return box; }
+  const cf = d.config, st = d.status || {}, apps = st.apps || [];
+  head.appendChild(pill(cf.enabled ? "on" : "off", cf.enabled ? "good" : ""));
+  if (apps.length) head.appendChild(pill(apps.length + " app" + (apps.length === 1 ? "" : "s") + " registered", "ok"));
+  box.open = sipst.open != null ? sipst.open : cf.enabled || !!sipst.shown;
+  head.onclick = () => { sipst.open = !box.open; };
+  if (solo) box.open = true;
+  if (sipst.err) box.appendChild(el("div", "err", sipst.err));
+  if (sipst.ok) box.appendChild(el("div", sipst.ok.startsWith("⚠") ? "ok" : "good", sipst.ok));
+  // state, on/off, port
+  const row = el("div", "vmrow");
+  row.appendChild(!cf.enabled ? pill("off", "")
+    : st.too_old ? pill("dongie-ims too old", "bad")
+    : !d.status ? pill("waiting: calls are off", "ok")
+    : st.listening ? pill("on · port " + st.port, "good")
+    : pill(st.error ? "not listening: " + st.error : "starting…", st.error ? "bad" : "ok"));
+  const tg = el("button", cf.enabled ? null : "pri", cf.enabled ? "Turn off" : "Turn on"); tg.disabled = sipst.busy || (!cf.enabled && !cf.accounts.length);
+  if (!cf.enabled && !cf.accounts.length) tg.title = "Add an account first";
+  tg.onclick = () => sipDo("/api/ims/sip", {method: "POST", json: {enabled: !cf.enabled, port: sipst.port || cf.port}}, cf.enabled ? "Phone apps off" : "Phone apps on ✓");
+  row.appendChild(tg);
+  const pi = el("input"); pi.type = "number"; pi.min = 1024; pi.max = 65535; pi.value = sipst.port || cf.port; pi.style.width = "6em"; pi.title = "SIP port";
+  pi.oninput = () => { sipst.port = +pi.value; };
+  const ps = el("button", "small", "Set port"); ps.disabled = sipst.busy;
+  ps.onclick = async () => { if (await sipDo("/api/ims/sip", {method: "POST", json: {enabled: cf.enabled, port: +pi.value}}, "Port saved ✓")) sipst.port = null; };
+  row.appendChild(el("span", "small", "port")); row.appendChild(pi); row.appendChild(ps);
+  box.appendChild(row);
+  // the password that was just set: shown once
+  if (sipst.shown) {
+    const s = el("div", "wgkey"), cp = el("button", "small", "Copy"), x = el("button", "small", "Done");
+    s.appendChild(el("span", "small", "Password for " + sipst.shown.user + ":")); s.appendChild(el("code", null, sipst.shown.pw));
+    cp.onclick = () => navigator.clipboard && navigator.clipboard.writeText(sipst.shown.pw).then(() => { cp.textContent = "Copied ✓"; });
+    x.onclick = () => { sipst.shown = null; renderTab(); };
+    s.appendChild(cp); s.appendChild(x); box.appendChild(s);
+    box.appendChild(el("div", "mut small", "Put it into the app now. dongie doesn't keep the password, so it can't be shown again (you can always set a new one)."));
+  }
+  // accounts and the apps registered with them
+  if (cf.accounts.length) {
+    const tw = el("div", "tscroll"), t = el("table"), hr = el("tr");
+    ["Account", "Registered apps", "", ""].forEach(x => hr.appendChild(el("th", null, x))); t.appendChild(hr);
+    cf.accounts.forEach(u => {
+      const r = el("tr"), mine = apps.filter(a => a.user === u), ac = el("td");
+      r.appendChild(el("td", null, u + (st.call_user === u ? " 📞" : "")));
+      if (mine.length) mine.forEach(a => { const l = el("div", "small", "🟢 " + ((a.agent || "app").split(/[\s/]/)[0].slice(0, 24) || "app") + " · " + a.addr + " · " + a.transport); l.title = (a.agent || "") + " · registered for another " + Math.max(1, Math.round(a.expires / 60)) + " min"; ac.appendChild(l); });
+      else ac.appendChild(el("span", "mut small", cf.enabled ? "none right now" : "—"));
+      r.appendChild(ac);
+      const kc = el("td"), kb = el("button", "small", "🔑"); kb.title = "Set a new password"; kb.disabled = sipst.busy;
+      kb.onclick = async () => { if (await askUser("Set a new password for " + u + "? Apps using the old one stop working until you change it there.")) sipSetPassword(u, genPassword()); };
+      kc.appendChild(kb); r.appendChild(kc);
+      const dc = el("td"), del = el("button", "small", "🗑"); del.title = "Remove account"; del.disabled = sipst.busy;
+      del.onclick = async () => { if (await askUser("Remove the account " + u + "?" + (cf.accounts.length === 1 && cf.enabled ? " It is the last one, so phone apps get turned off." : ""))) sipDo("/api/ims/sip/account/" + encodeURIComponent(u), {method: "DELETE"}, "Removed ✓"); };
+      dc.appendChild(del); r.appendChild(dc); t.appendChild(r);
+    });
+    tw.appendChild(t); box.appendChild(tw);
+  }
+  // add an account
+  const add = el("div", "vmrow"), un = el("input"), pw = el("input");
+  un.placeholder = "account name, e.g. phone"; un.value = sipst.user; un.maxLength = 32; un.autocapitalize = "none"; un.oninput = () => { sipst.user = un.value; };
+  pw.placeholder = "password (10+ characters)"; pw.value = sipst.pw; pw.maxLength = 64; pw.autocomplete = "off"; pw.oninput = () => { sipst.pw = pw.value; };
+  const gen = el("button", "small", "🎲 Generate"); gen.onclick = () => { sipst.pw = genPassword(); renderTab(); };
+  const ab = el("button", "pri", "Add account"); ab.disabled = sipst.busy;
+  ab.onclick = () => sipSetPassword(un.value.trim().toLowerCase(), pw.value || genPassword());
+  add.appendChild(un); add.appendChild(pw); add.appendChild(gen); add.appendChild(ab); box.appendChild(add);
+  // what to type into the app
+  if (cf.accounts.length) {
+    const ts = status && status.tailscale || {}, hs = ((status && status.hotspot && status.hotspot.address) || "").split("/")[0];
+    const servers = [ts.dns_name, ts.ip, hs].filter(Boolean);
+    const g = el("details"), sm = el("summary", "small", "Settings for the app");
+    g.appendChild(sm);
+    kv(g, [["Server / domain", servers.length ? servers.join("  or  ") : "this stick's address"], ["Port", String(cf.port)], ["Transport", "UDP or TCP"],
+      ["Username", cf.accounts.join(" / ")], ["Password", "the one you set here"], ["Encryption", "none: turn SRTP / media encryption off"],
+      ["Codecs", "G.722 (HD voice); PCMA or PCMU also work"], ["Dial", "numbers like +34600112233 or 600112233"]]);
+    box.appendChild(g);
+  }
+  box.appendChild(el("div", "mut small", "Any SIP app works (for example Linphone). It reaches the stick over the tailnet, the hotspot or USB only, like browser calls. An incoming call rings in the browser and in every registered app, and the first to answer gets it. Android apps can stay registered in the background; an iPhone rings only while the app is open. Outgoing calls are charged to the SIM."));
+  return box;
+}
+// ---------- toasts and questions (instead of the browser's own pop-ups) ----------
+function toast(msg, cls, ms) {
+  const t = el("div", "toast " + (cls || ""), String(msg)); $("toasts").appendChild(t);
+  const bye = () => { t.classList.add("out"); setTimeout(() => t.remove(), 250); };
+  t.onclick = bye; setTimeout(bye, ms || (cls === "bad" ? 9000 : 4000));
+}
+window.alert = m => toast(m, "bad");
+// ask("…") -> Promise<boolean>; Enter = yes, Escape = no
+function askUser(text, yes, danger) {
+  return new Promise(res => {
+    const d = el("dialog", "ask"), p = el("div", "asktext", text), a = el("div", "actions"), no = el("button", null, "Cancel"), ok = el("button", danger ? "end" : "pri", yes || "OK");
+    const done = v => { d.close(); d.remove(); res(v); };
+    no.onclick = () => done(false); ok.onclick = () => done(true); d.oncancel = e => { e.preventDefault(); done(false); };
+    a.appendChild(no); a.appendChild(ok); d.appendChild(p); d.appendChild(a); document.body.appendChild(d); d.showModal(); ok.focus();
+  });
+}
+
+// ---------- ringtones (played by this browser; the choice is kept per browser) ----------
+// A tone is a list of notes [start s, length s, frequency or [frequencies], wave, fade: 1 = ring out] and how often it repeats.
+const RINGTONES = {
+  classic: {name: "Classic phone", every: 3000, notes: [[0, .4, [440, 480], "sine"], [.6, .4, [440, 480], "sine"]]},
+  bell: {name: "Old bell", every: 3000, notes: Array.from({length: 24}, (_, i) => [i * .05, .045, [1318, 1568], "square"])},
+  marimba: {name: "Marimba", every: 2600, notes: [[0, .5, 659, "triangle", 1], [.18, .5, 784, "triangle", 1], [.36, .5, 988, "triangle", 1], [.54, .8, 1319, "triangle", 1], [.9, .5, 988, "triangle", 1], [1.08, .9, 784, "triangle", 1]]},
+  chime: {name: "Soft chime", every: 3200, notes: [[0, 1.4, 1047, "sine", 1], [.45, 1.6, 784, "sine", 1]]},
+  arcade: {name: "Arcade", every: 2000, notes: [[0, .09, 523, "square"], [.1, .09, 659, "square"], [.2, .09, 784, "square"], [.3, .09, 1047, "square"], [.4, .09, 784, "square"], [.5, .18, 1047, "square"]]},
+  beep: {name: "Plain beep", every: 1100, notes: [[0, .35, 880, "sine"]]},
+  file: {name: "My own sound file"},
+  silent: {name: "Silent (only the call bar)"},
+};
+const ring = {tone: "classic", vol: 60, vibrate: true, notify: false};
+try { Object.assign(ring, JSON.parse(localStorage.getItem("dongie-ring") || "{}")); } catch (_) {}
+if (!RINGTONES[ring.tone]) ring.tone = "classic";
+function saveRing() { try { localStorage.setItem("dongie-ring", JSON.stringify(ring)); } catch (_) {} }
+// the own sound file lives in this browser (IndexedDB), not on the stick
+function ringDb(mode, fn) {
+  return new Promise((res, rej) => {
+    const o = indexedDB.open("dongie", 1);
+    o.onupgradeneeded = () => o.result.createObjectStore("kv");
+    o.onerror = () => rej(o.error);
+    o.onsuccess = () => { const tx = o.result.transaction("kv", mode), r = fn(tx.objectStore("kv")); tx.oncomplete = () => res(r.result); tx.onerror = () => rej(tx.error); };
+  });
+}
+let ringFileUrl = null, ringAudio = null, ringVib = null;
+async function ringFile() { if (!ringFileUrl) { const b = await ringDb("readonly", s => s.get("ringtone")).catch(() => null); if (b) ringFileUrl = URL.createObjectURL(b); } return ringFileUrl; }
+function playNotes(ctx, tone, vol) {
+  const t0 = ctx.currentTime + .02;
+  tone.notes.forEach(([at, len, f, wave, fade]) => (Array.isArray(f) ? f : [f]).forEach(hz => {
+    const o = ctx.createOscillator(), g = ctx.createGain(), peak = vol * (wave === "square" ? .35 : 1) / (Array.isArray(f) ? f.length : 1);
+    o.type = wave || "sine"; o.frequency.value = hz;
+    g.gain.setValueAtTime(0, t0 + at); g.gain.linearRampToValueAtTime(peak, t0 + at + .008);
+    if (fade) g.gain.exponentialRampToValueAtTime(.0001, t0 + at + len); else { g.gain.setValueAtTime(peak, t0 + at + len - .015); g.gain.linearRampToValueAtTime(0, t0 + at + len); }
+    o.connect(g); g.connect(ctx.destination); o.start(t0 + at); o.stop(t0 + at + len + .02);
+  }));
+}
+// startRing(preview): preview plays once and stops by itself
+async function startRing(preview) {
+  stopRing();
+  const vol = Math.max(0, Math.min(100, ring.vol)) / 100;
+  if (ring.vibrate && !preview && navigator.vibrate) { const v = () => navigator.vibrate([400, 200, 400]); v(); ringVib = setInterval(v, 3000); }
+  if (ring.tone === "silent" || vol === 0) return;
+  if (ring.tone === "file") {
+    const url = await ringFile(); if (!url) { if (preview) toast("No sound file chosen yet", "bad"); return; }
+    ringAudio = new Audio(url); ringAudio.loop = !preview; ringAudio.volume = vol; ringAudio.play().catch(() => {});
+    if (preview) setTimeout(() => { if (toneKind !== "ring") stopRing(); }, 6000);
+    return;
+  }
+  try { toneCtx = new AudioContext(); } catch (_) { return; }
+  const tone = RINGTONES[ring.tone], go = () => { if (toneCtx) playNotes(toneCtx, tone, vol * .5); };
+  go(); if (preview) setTimeout(() => { if (toneKind !== "ring") stopRing(); }, tone.every); else toneTimer = setInterval(go, tone.every);
+}
+function stopRing() {
+  clearInterval(toneTimer); toneTimer = null; clearInterval(ringVib); ringVib = null; if (navigator.vibrate) navigator.vibrate(0);
+  if (ringAudio) { ringAudio.pause(); ringAudio = null; }
+  if (toneCtx) { toneCtx.close().catch(() => {}); toneCtx = null; }
+}
+// a system notification when the page is in the background (needs permission and HTTPS)
+function notifyUser(title, body, tag, tabName) {
+  if (!ring.notify || !document.hidden || !("Notification" in window) || Notification.permission !== "granted") return;
+  try { const n = new Notification(title, {body, tag}); n.onclick = () => { window.focus(); go(tabName); n.close(); }; } catch (_) {}
+}
+function ringCard() {
+  const c = card("Ringing in this browser", "🔔", "peach");
+  const r1 = el("div", "vmrow"), sel = el("select");
+  Object.entries(RINGTONES).forEach(([k, t]) => { const o = el("option", null, t.name); o.value = k; o.selected = ring.tone === k; sel.appendChild(o); });
+  sel.onchange = () => { ring.tone = sel.value; saveRing(); renderTab(); startRing(true); };
+  const pv = el("button", null, "▶ Listen"); pv.onclick = () => startRing(true);
+  r1.appendChild(el("span", "small", "Ringtone")); r1.appendChild(sel); r1.appendChild(pv); c.appendChild(r1);
+  if (ring.tone === "file") {
+    const r = el("div", "vmrow"), up = el("input"); up.type = "file"; up.accept = "audio/*"; up.style.display = "none";
+    up.onchange = async () => {
+      const f = up.files[0]; if (!f) return;
+      if (f.size > 3 << 20) { toast("That file is larger than 3 MB; a short sound is enough", "bad"); return; }
+      try { await ringDb("readwrite", s => s.put(f, "ringtone")); if (ringFileUrl) URL.revokeObjectURL(ringFileUrl); ringFileUrl = null; toast("Sound saved in this browser ✓", "good"); startRing(true); }
+      catch (e) { toast("Saving the sound failed: " + e.message, "bad"); }
+    };
+    const b = el("button", null, "Choose sound file…"); b.onclick = () => up.click();
+    r.appendChild(up); r.appendChild(b); r.appendChild(el("span", "mut small", "any audio the browser plays, up to 3 MB; it loops while ringing"));
+    c.appendChild(r);
+  }
+  const r2 = el("div", "vmrow"), vol = el("input"); vol.type = "range"; vol.min = 0; vol.max = 100; vol.value = ring.vol; vol.style.flex = "1";
+  vol.onchange = () => { ring.vol = +vol.value; saveRing(); startRing(true); };
+  r2.appendChild(el("span", "small", "Volume")); r2.appendChild(vol); c.appendChild(r2);
+  const chk = (label, key, on) => { const l = el("label", "chk"), i = el("input"); i.type = "checkbox"; i.checked = !!ring[key]; i.onchange = () => { ring[key] = i.checked; saveRing(); if (on) on(i); }; l.appendChild(i); l.appendChild(el("span", null, label)); c.appendChild(l); };
+  if (navigator.vibrate) chk("Vibrate (phones)", "vibrate");
+  const canNotify = "Notification" in window && window.isSecureContext;
+  if (canNotify) chk("Show a notification for calls and SMS while this page is in the background", "notify", async i => {
+    if (!i.checked) return;
+    const p = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
+    if (p !== "granted") { ring.notify = false; saveRing(); i.checked = false; toast("The browser didn't allow notifications for this page", "bad"); }
+  });
+  c.appendChild(el("div", "mut small", "These choices are kept in this browser only, so every device can ring its own way. Browsers play sound only after you have clicked something on the page once" + (canNotify ? "." : "; notifications need the HTTPS address.")));
+  return c;
+}
+
+// ---------- Calls tab ----------
+let callSearch = "", callsShown = 25, padOpen = false;
+function missedCalls() { let seen = 0; try { seen = +localStorage.getItem("dongie-calls-seen") || 0; } catch (_) {} return calls.filter(c => c.dir === "in" && c.ended && (c.result === "missed" || c.result === "voicemail") && c.at > seen).length; }
+function updateCallNav() {
+  const show = me.role === "admin" && !!(status && status.ims); $("navCalls").hidden = !show;
+  if (tab === "calls" && !document.hidden && calls.length) { try { localStorage.setItem("dongie-calls-seen", String(Math.max(...calls.map(c => c.at)))); } catch (_) {} }
+  const n = show ? missedCalls() : 0; $("navCallBadge").hidden = !n; $("navCallBadge").textContent = n;
+  if (!show && tab === "calls" && status) go("home");
+}
+function callsInput() { const a = document.activeElement; return a && $("callsGrid").contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && a.type !== "checkbox" && a.type !== "range"; }
+function renderCallsTab() {
+  const g = $("callsGrid"), i = status.ims; g.textContent = "";
+  if (!i || me.role !== "admin") return;
+  // dialer
+  const c = card("Phone", "📞", "green", pill(i.registered ? accessName(i.access) + " ready" : (i.status || "offline"), i.registered ? "good" : "bad"));
+  if (callsSupported()) {
+    const d = el("div", "dial"), inp = el("input"); inp.placeholder = "Number or name"; inp.inputMode = "tel"; inp.id = "dialTo"; inp.value = dialDraft; inp.setAttribute("list", "dialNames");
+    const dl = el("datalist"); dl.id = "dialNames"; contacts.forEach(x => { const o = el("option"); o.value = x.number; o.label = x.name; dl.appendChild(o); });
+    const num = () => { const v = inp.value.trim(), byName = contacts.find(x => x.name.toLowerCase() === v.toLowerCase()); return (byName ? byName.number : v).replace(/[\s()-]/g, ""); };
+    inp.oninput = () => { dialDraft = inp.value; };
+    const b = el("button", "pri", "📞 Call"); b.disabled = !i.registered || pcCallId != null;
+    const go2 = () => { const to = num(); if (to) dialNumber(to); };
+    b.onclick = go2; inp.onkeydown = e => { if (e.key === "Enter") go2(); };
+    const kb = el("button", null, "⌨"); kb.title = "Keypad"; kb.onclick = () => { padOpen = !padOpen; renderTab(); };
+    d.appendChild(inp); d.appendChild(dl); d.appendChild(kb); d.appendChild(b); c.appendChild(d);
+    if (padOpen) {
+      const kp = el("div", "keypad big");
+      "123456789*0#".split("").forEach(k => { const x = el("button", null, k); x.onclick = () => { dialDraft += k; renderTab(); }; kp.appendChild(x); });
+      const plus = el("button", null, "+"); plus.onclick = () => { dialDraft += "+"; renderTab(); }; kp.appendChild(plus);
+      const bs = el("button", null, "⌫"); bs.onclick = () => { dialDraft = dialDraft.slice(0, -1); renderTab(); }; kp.appendChild(bs);
+      const cl = el("button", null, "clear"); cl.onclick = () => { dialDraft = ""; renderTab(); }; kp.appendChild(cl);
+      c.appendChild(kp);
+    }
+    c.appendChild(el("div", "hint", "Calls use this browser's microphone and speaker. Outgoing calls are charged to the SIM."));
+  } else {
+    const h = el("div", "hint"), dn = status.tailscale && status.tailscale.dns_name;
+    h.appendChild(document.createTextNode("Calling in the browser needs the HTTPS address (for the microphone). "));
+    if (dn) { const a = el("a", null, "Open https://" + dn); a.href = "https://" + dn + "/#calls"; h.appendChild(a); }
+    c.appendChild(h);
+  }
+  if (!i.registered) c.appendChild(el("div", "hint", "⚠ Not registered for calls right now" + (i.last_error ? ": " + i.last_error : "") + ". The Mobile tab has the details."));
+  g.appendChild(c);
+
+  // history
+  const h = card("Call history", "🕘", "blue", calls.length ? pill(calls.length + (me.persist ? " kept" : " in RAM")) : null);
+  if (!calls.length) h.appendChild(el("div", "msg-empty", "No calls yet 🐹" + (me.persist ? "" : " (call log is RAM only)")));
+  else {
+    const s = el("input"); s.type = "search"; s.placeholder = "Search number or name"; s.value = callSearch; s.style.width = "100%"; s.id = "callSearch";
+    s.oninput = () => { callSearch = s.value; callsShown = 25; drawRows(); };
+    h.appendChild(s);
+    const list = el("div", "calllist"); h.appendChild(list);
+    const drawRows = () => {
+      list.textContent = "";
+      const q = callSearch.trim().toLowerCase(), hit = calls.filter(x => !q || (x.from || "").toLowerCase().includes(q) || (nameFor(x.from) || "").toLowerCase().includes(q));
+      if (!hit.length) { list.appendChild(el("div", "mut small", "Nothing found.")); return; }
+      hit.slice(0, callsShown).forEach(x => {
+        const r = el("div", "callrow"), ic = el("span", "cic " + (CALL_CLS[x.result] || ""), x.dir === "out" ? "↗" : x.result === "missed" ? "↙" : x.result === "voicemail" ? "📼" : "↙");
+        const mid = el("div", "cmid");
+        mid.appendChild(el("div", "cwho", who(x.from, "Hidden number")));
+        const vmTxt = x.result === "voicemail" ? (x.voicemail ? "voicemail " + mmss(x.voicemail_secs) : "voicemail, no message") : null;
+        mid.appendChild(el("div", "csub", new Date(x.at * 1000).toLocaleString([], {dateStyle: "medium", timeStyle: "short"}) + " · " + (vmTxt || x.result) +
+          (x.ended && x.ended_at && x.result === "answered" && x.answered_at ? " · " + mmss(x.ended_at - x.answered_at) : "") + (x.phone ? " · 📱 " + x.phone : "") + (x.codec ? " · " + x.codec : "")));
+        r.appendChild(ic); r.appendChild(mid);
+        const act = el("div", "cact");
+        if (!x.ended && x.result === "ringing") {
+          const b = el("button", null, "✋ Reject");
+          b.onclick = async () => { b.disabled = true; try { await api("/api/calls/" + x.id + "/reject", {method: "POST"}); await loadCalls(true); } catch (e) { toast("Reject failed: " + e.message, "bad"); b.disabled = false; } };
+          act.appendChild(b);
+        } else if (x.from) {
+          const cb = el("button", "small", "📞"); cb.title = "Call back"; cb.disabled = !i.registered || pcCallId != null || !callsSupported(); cb.onclick = () => dialNumber(x.from); act.appendChild(cb);
+          if (me.sms_available) { const sm = el("button", "small", "💬"); sm.title = "Send an SMS"; sm.onclick = () => { go("messages"); setTimeout(() => { $("to").value = x.from; $("text").focus(); }, 50); }; act.appendChild(sm); }
+          const ct = el("button", "small", nameFor(x.from) ? "✏️" : "👤"); ct.title = nameFor(x.from) ? "Rename contact" : "Save as contact"; ct.onclick = () => editContact(x.from); act.appendChild(ct);
+        }
+        r.appendChild(act); list.appendChild(r);
+      });
+      if (hit.length > callsShown) { const m = el("button", "small", "Show " + Math.min(25, hit.length - callsShown) + " more"); m.onclick = () => { callsShown += 25; drawRows(); }; list.appendChild(m); }
+    };
+    drawRows();
+  }
+  g.appendChild(h);
+
+  const vc = card("Voicemail", "📼", "mauve"); vc.classList.add("solo"); vc.appendChild(voicemailBox(true)); g.appendChild(vc);
+  const pc2 = card("Phone apps", "📱", "teal"); pc2.classList.add("solo"); pc2.appendChild(phoneAppsBox(true)); g.appendChild(pc2);
+  g.appendChild(ringCard());
 }
 async function loadCalls(force) {
   if (me.role !== "admin" || !status || !status.ims) return;
@@ -2194,7 +2960,9 @@ async function loadCalls(force) {
     if (key === loadCalls.key && !force) { renderCallBar(); return; }
     loadCalls.key = key; calls = r.calls;
     renderCallBar();
-    if (tab === "mobile" && !(document.activeElement && document.activeElement.id === "dialTo")) renderTab();
+    updateCallNav();
+    if (tab === "calls" && !callsInput()) renderTab();
+    if (tab === "home") renderTab();
   } catch (_) {}
 }
 
@@ -2219,7 +2987,10 @@ function redactText(t) {
   return t
     .replace(/\b(?!192\.168\.)(?!100\.100\.100\.100\b)(\d{1,3})\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/g, "$1.x.x.x")
     .replace(/\bfd7a:115c:a1e0:[0-9a-f:]*[0-9a-f]\b/gi, m => m.toLowerCase() === "fd7a:115c:a1e0::53" ? m : "fd7a:115c:a1e0::x")
-    .replace(/\b2[0-9a-f]{3}:[0-9a-f:]{3,}[0-9a-f]\b/gi, "2xxx::x");
+    .replace(/\b2[0-9a-f]{3}:[0-9a-f:]{3,}[0-9a-f]\b/gi, "2xxx::x")
+    // phone numbers, IMSI, ICCID, IMEI, cell IDs: any run of 7+ digits; LXMF addresses and device IDs: 32+ hex
+    .replace(/\b[0-9a-f]{32,}\b/gi, m => m.slice(0, 4) + "••••••••" + m.slice(-4))
+    .replace(/\+?\d{7,}/g, m => m.slice(0, m[0] === "+" ? 3 : 2) + "•".repeat(Math.min(8, m.length - 4)) + m.slice(-2));
 }
 function redactTree(root) {
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -2240,13 +3011,14 @@ let BASE_TITLE = document.title; // becomes the hostname once the first status a
 function callsSupported() { return window.isSecureContext && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && !!window.RTCPeerConnection; }
 function startTone(kind) {
   if (toneKind === kind) return; stopTone(); toneKind = kind;
+  if (kind === "ring") { startRing(false); return; }
   try { toneCtx = new AudioContext(); } catch (_) { return; }
   const beep = () => { if (!toneCtx) return; const o = toneCtx.createOscillator(), g = toneCtx.createGain();
     o.frequency.value = kind === "ring" ? 880 : 425; g.gain.value = kind === "ring" ? 0.12 : 0.06;
     o.connect(g); g.connect(toneCtx.destination); o.start(); o.stop(toneCtx.currentTime + (kind === "ring" ? 0.35 : 1.5)); };
   beep(); toneTimer = setInterval(beep, kind === "ring" ? 1100 : 4500);
 }
-function stopTone() { clearInterval(toneTimer); toneTimer = null; toneKind = null; if (toneCtx) { toneCtx.close().catch(() => {}); toneCtx = null; } }
+function stopTone() { toneKind = null; stopRing(); }
 async function makeOffer() {
   micStream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true}});
   pc = new RTCPeerConnection({iceServers: []});
@@ -2278,7 +3050,7 @@ async function answerCall(id) {
   loadCalls(true);
 }
 async function dialNumber(to) {
-  if (!confirm("Call " + to + " from the SIM?\nOutgoing calls are charged to the SIM.")) return;
+  if (!await askUser("Call " + to + " from the SIM?\nOutgoing calls are charged to the SIM.")) return;
   try { const sdp = await makeOffer(); pcCallId = -1; renderCallBar();
     const r = await api("/api/calls/dial", {method: "POST", json: {to, sdp}});
     pcCallId = r.id; await pc.setRemoteDescription({type: "answer", sdp: r.sdp}); startTone("ringback"); dialDraft = ""; }
@@ -2311,7 +3083,7 @@ function renderCallBar() {
     const secs = c.answered_at ? Math.max(0, Math.round(Date.now() / 1000 - c.answered_at)) : 0;
     const st = c.result === "answered" ? "🟢 " + Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0") + (c.codec ? " · " + c.codec : "") + (pc ? " · " + pc.connectionState : "")
       : c.dir === "out" ? "calling…" : "connecting…";
-    info.appendChild(el("div", "st", own ? st : st + " · on another device"));
+    info.appendChild(el("div", "st", own ? st : st + (c.phone ? " · in the phone app (" + c.phone + ")" : " · on another device")));
     row.appendChild(info); row.appendChild(el("span", "sp"));
     if (own) {
       const m = el("button", null, muted ? "🔇 Unmute" : "🎙 Mute"); m.onclick = toggleMute; row.appendChild(m);
@@ -2338,6 +3110,7 @@ function renderCallBar() {
   row.appendChild(a); row.appendChild(rj); bar.appendChild(row);
   document.title = "📞 Incoming call · " + BASE_TITLE;
   startTone("ring");
+  if (renderCallBar.told !== ringing.id) { renderCallBar.told = ringing.id; notifyUser("📞 Incoming call", who(ringing.from, "Hidden number"), "call-" + ringing.id, "calls"); }
 }
 
 // ---------- SMS ----------
@@ -2354,12 +3127,15 @@ function renderSms() {
   $("unread").className = "pill" + (unread ? " good" : "");
   const byNum = {};
   msgs.forEach(m => { (byNum[m.number] = byNum[m.number] || []).push(m); });
-  const nums = Object.keys(byNum).sort((a, b) => byNum[b][0].stored_at - byNum[a][0].stored_at);
+  const q = $("msgSearch").value.trim().toLowerCase();
+  const nums = Object.keys(byNum).sort((a, b) => byNum[b][0].stored_at - byNum[a][0].stored_at)
+    .filter(n => !q || n.toLowerCase().includes(q) || (nameFor(n) || "").toLowerCase().includes(q) || byNum[n].some(m => (m.text || "").toLowerCase().includes(q)));
   const cv = $("convs"); cv.textContent = "";
   const nb = el("div", "conv new" + (sel === null ? " sel" : "")); nb.appendChild(el("span", "n", "＋ New message")); nb.onclick = () => { sel = null; $("to").value = ""; renderSms(); $("to").focus(); }; cv.appendChild(nb);
   nums.forEach(n => {
     const c = el("div", "conv" + (n === sel ? " sel" : "")), left = el("div");
-    left.appendChild(el("div", "n", who(n))); left.appendChild(el("div", "p", byNum[n][0].text)); c.appendChild(left);
+    const found = q && byNum[n].find(m => (m.text || "").toLowerCase().includes(q));
+    left.appendChild(el("div", "n", who(n))); left.appendChild(el("div", "p", (found || byNum[n][0]).text)); c.appendChild(left);
     const ur = byNum[n].filter(m => m.dir === "in" && !m.read).length; if (ur) c.appendChild(el("span", "badge", ur));
     c.onclick = () => openConv(n); cv.appendChild(c);
   });
@@ -2399,7 +3175,11 @@ async function loadMsgs() {
   if (me.role !== "admin" || !me.sms_available) { updateMsgNav(); return; }
   try {
     const r = await api("/api/messages"), key = JSON.stringify(r.messages.map(m => [m.id, m.state, m.read])), changed = key !== loadMsgs.key;
+    const lastIn = Math.max(0, ...r.messages.filter(m => m.dir === "in").map(m => m.id));
+    if (loadMsgs.last != null && lastIn > loadMsgs.last) { const m = r.messages.find(x => x.id === lastIn); notifyUser("💬 SMS from " + who(m.from || m.number), REDACT ? "" : (m.text || "").slice(0, 120), "sms-" + m.id, "messages"); }
+    loadMsgs.last = lastIn;
     loadMsgs.key = key; msgs = r.messages; updateMsgNav();
+    if (REDACT) msgs.forEach(m => { m.text = "message text hidden"; }); // screenshots: SMS often carry login codes
     if (changed && tab === "messages") renderSms();
     if (changed && tab === "home" && status) renderTab();
   } catch (e) { $("smsErr").textContent = e.message; }
@@ -2417,7 +3197,7 @@ async function refresh(force) {
     const changed = force || !status || st.updated !== status.updated;
     if (REDACT) redactNames(st);
     if (REDACT && st.tailscale) { st.tailscale.peers_online = 7; st.tailscale.peers_total = 12; st.tailscale.health = []; }
-    status = st; if (changed) renderTab();
+    status = st; updateCallNav(); if (changed && !(tab === "calls" && callsInput())) renderTab();
   } catch (e) { $("subtitle").textContent = "⚠ " + e.message; }
   if (tab === "mobile" || tab === "system") loadHistory(false);
   if (tab === "network") loadNet(false);
@@ -2429,7 +3209,7 @@ async function loadNet(force, fresh) {
 function go(t) { if (location.hash !== "#" + t) location.hash = t; else onHash(); }
 function onHash() {
   const t = (location.hash || "#home").slice(1);
-  tab = ["home", "mobile", "network", "system", "messages", "reticulum", "mesh", "settings"].includes(t) ? t : "home";
+  tab = ["home", "mobile", "calls", "network", "system", "messages", "contacts", "reticulum", "mesh", "settings"].includes(t) ? t : "home";
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("act", a.dataset.tab === tab));
   document.querySelectorAll("main > section").forEach(s => s.hidden = s.id !== "tab-" + tab);
   renderTab();
@@ -2437,14 +3217,19 @@ function onHash() {
   if (tab === "network") loadNet(true);
   if (tab === "messages") loadMsgs();
   if (tab === "settings") loadSettings();
-  if (tab === "reticulum") loadReticulum(true);
+  if (tab === "contacts") loadContacts();
+  if (tab === "reticulum") { loadReticulum(true); loadRetCfg(true); }
   if (tab === "mesh") loadMesh(true);
-  if (tab === "mobile") { loadCalls(true); loadNetSel(true); loadSim(true); loadVm(true); }
+  if (tab === "mobile") { loadNetSel(true); loadSim(true); }
+  if (tab === "calls") { loadCalls(true); loadVm(true); loadSip(true); loadContacts(); updateCallNav(); }
   if (tab === "mobile" || tab === "network") loadFeats(true);
+  if (tab === "home" || tab === "mobile" || tab === "network") loadLw(true);
   if (tab === "network") loadFw(true);
 }
 window.addEventListener("hashchange", onHash);
+$("msgSearch").addEventListener("input", () => renderSms());
 let resizeT = null;
+layoutInit();
 window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => { chartCache.clear(); renderTab(); }, 250); });
 
 // ---------- auth ----------
@@ -2454,6 +3239,7 @@ async function loadMe() {
   $("loginBtn").hidden = !!me.user; $("logoutBtn").hidden = !me.user;
   $("lhint").hidden = !me.no_users;
   $("navSettings").hidden = me.role !== "admin";
+  $("navContacts").hidden = me.role !== "admin";
   $("navRet").hidden = !(me.role !== "none" && me.reticulum);
   $("navMesh").hidden = !(me.role !== "none" && me.mesh);
   loadContacts();
@@ -2485,8 +3271,9 @@ $("text").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey
   setInterval(() => { if (!away()) refresh(); }, 5000);
   setInterval(() => { if (!away() || ++msgTick % 6 === 0) loadMsgs(); }, 5000);            // hidden: every 30 s
   setInterval(() => { ++callTick; if (liveCall() || callTick % (away() ? 5 : 2) === 0) loadCalls(); }, 2000); // 2 s in a call, else 4 s / 10 s hidden
-  setInterval(() => { if (!away()) { loadNetSel(false); loadSim(false); loadVm(false); } }, 5000);
+  setInterval(() => { if (!away()) { loadNetSel(false); loadSim(false); loadVm(false); loadSip(false); } }, 5000);
   setInterval(() => { if (!away()) loadFeats(false); }, 30000);
+  setInterval(() => { if (!away()) loadLw(false); }, 10000);
   document.addEventListener("visibilitychange", () => {
     if (away()) return;
     refresh(true); loadMsgs(); loadCalls(true); loadNetSel(false); loadSim(false); loadFeats(false); loadReticulum(true); loadMesh(true);

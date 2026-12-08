@@ -17,7 +17,9 @@ mod features;
 mod firewall;
 mod history;
 mod ims;
+mod linkwatch;
 mod listen;
+mod lnsdcfg;
 mod mesh;
 mod muxcfg;
 mod net;
@@ -25,9 +27,11 @@ mod netsel;
 mod nm;
 mod notify;
 mod persist;
+mod phone;
 mod reticulum;
 mod settings;
 mod sim;
+mod sipcfg;
 mod sms;
 mod squeeze;
 mod status;
@@ -314,6 +318,19 @@ fn serve(cfg: config::Config, cfg_path: String) {
             eprintln!("state dir {}: {e}", cfg.state_dir.display());
         }
         let contacts = Arc::new(RwLock::new(contacts::Contacts::load(&cfg.state_dir)));
+        // the SIM's country code for number matching (and dongie-ims' ims-known.json)
+        {
+            let (status, contacts) = (status.clone(), contacts.clone());
+            tokio::spawn(async move {
+                loop {
+                    let code = status.read().await.lte.sim_operator_code.clone().unwrap_or_default();
+                    if let Some(cc) = phone::cc_for_sim(&code) {
+                        contacts.write().await.set_home_cc(cc);
+                    }
+                    tokio::time::sleep(std::time::Duration::from_secs(15)).await;
+                }
+            });
+        }
         let events = notify::start(&cfg.notify, contacts.clone());
         let sms = match sms::Sms::connect(cfg.max_messages).await {
             Ok(s) => {
@@ -341,11 +358,22 @@ fn serve(cfg: config::Config, cfg_path: String) {
             tokio::spawn(s.clone().sim_auto_unlock(cfg.state_dir.clone()));
         }
         tokio::spawn(features::vowifi_boot(cfg.state_dir.clone()));
+        if reticulum::available(&cfg) {
+            tokio::spawn(lnsdcfg::boot(cfg.state_dir.clone(), cfg.lnsd_unit.clone()));
+        }
         tokio::spawn(firewall::watchdog(cfg.state_dir.clone(), cfg.firewall));
-        tokio::spawn(ims.clone().run(sms.clone(), events));
+        tokio::spawn(ims.clone().run(sms.clone(), events.clone()));
 
         let netsel = netsel::NetSel::new(cfg.lte_connection.clone());
         tokio::spawn(netsel.clone().watchdog());
+        let linkwatch = linkwatch::LinkWatch::load(&cfg.state_dir);
+        tokio::spawn(linkwatch.clone().run(
+            status.clone(),
+            ims.clone(),
+            netsel.clone(),
+            cfg.lte_connection.clone(),
+            events,
+        ));
 
         // Settings tab: restart on save; undo an unconfirmed listen-address change
         let restart = Arc::new(tokio::sync::Notify::new());
@@ -379,6 +407,7 @@ fn serve(cfg: config::Config, cfg_path: String) {
             sms,
             ims,
             netsel,
+            linkwatch,
             contacts,
             update,
             // systemd sets $RUNTIME_DIRECTORY (/run/dongie) via RuntimeDirectory=

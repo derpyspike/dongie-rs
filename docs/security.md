@@ -45,7 +45,7 @@
   `dongie-firewall.service` (`dongie firewall-apply`, root). Incoming traffic is dropped
   unless a zone allows the service: zones are interfaces (bridge `br0`/`usb*`, Tailscale,
   WireGuard `wg*`, Wi-Fi client `wlan*`, LTE `wwan*`), services are SSH, web UI, API,
-  browser calls, DNS/DHCP, ping, muxtastic, plus own rules (port, protocol, optional
+  calls (browser audio, and the SIP port while phone apps are on), DNS/DHCP, ping, muxtastic, plus own rules (port, protocol, optional
   source network). Defaults: everything on the bridge/Tailscale/WireGuard, SSH + ping
   from the Wi-Fi the stick joins, nothing from LTE; only the bridge may forward out.
   Always open: replies to the stick's own connections, IPv6 neighbour/router messages,
@@ -71,3 +71,14 @@
 
 ---
 [← back to README](../README.md) · [docs index](README.md)
+
+## Phone apps (SIP)
+
+Off by default. When turned on (Mobile tab), dongie-ims listens for SIP on one port
+(5060 unless changed), UDP and TCP, and answers only senders on the tailnet, the hotspot
+or USB (and the stick itself); the firewall opens the port in the zones that allow
+"calls". Login is SIP digest with per-account passwords; dongie stores only the digest
+hash (`<state_dir>/ims-sip.json`, mode 0600), and ten wrong logins from one address
+block that address for a minute. SIP and the audio are **not encrypted** by themselves:
+on the tailnet WireGuard does that, on the hotspot WPA does. An account can make calls
+that are charged to the SIM, so treat its password like the admin login.

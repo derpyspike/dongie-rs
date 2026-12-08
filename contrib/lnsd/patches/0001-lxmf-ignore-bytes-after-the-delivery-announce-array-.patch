@@ -1,4 +1,4 @@
-From 45537ca4bbed40ad1c942d143930563f8af17332 Mon Sep 17 00:00:00 2001
+From 9a12b1372c20bf718d5caeca313f41ffbde3276a Mon Sep 17 00:00:00 2001
 From: derpyspike <67692052+derpyspike@users.noreply.github.com>
 Date: Wed, 25 Nov 2026 12:48:17 +0100
 Subject: [PATCH 1/2] lxmf: ignore bytes after the delivery announce array,
